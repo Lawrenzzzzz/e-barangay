@@ -19,6 +19,16 @@ function official_position_options(): array
     return (new \App\Models\SettingsModel())->official_position_options(...func_get_args());
 }
 
+function official_accounts_list(): array
+{
+    return (new \App\Models\SettingsModel())->official_accounts_list(...func_get_args());
+}
+
+function delete_official_account(int $actorUserId, int $officialUserId): array
+{
+    return (new \App\Models\SettingsModel())->delete_official_account(...func_get_args());
+}
+
 function create_official_account(int $createdByUserId, array $input): array
 {
     return (new \App\Models\SettingsModel())->create_official_account(...func_get_args());

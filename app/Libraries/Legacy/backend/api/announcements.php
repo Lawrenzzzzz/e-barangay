@@ -21,7 +21,11 @@ try {
 
         ensure_post();
         verify_csrf();
-        respond_result(create_announcement(json_input(), $userId));
+        $input = json_input();
+        if (($input['action'] ?? '') === 'delete') {
+            respond_result(delete_announcement((int) ($input['announcement_id'] ?? 0), $userId));
+        }
+        respond_result(create_announcement($input, $userId));
     }
 
     json_error('Method not allowed.', 405);

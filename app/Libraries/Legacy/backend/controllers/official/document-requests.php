@@ -51,7 +51,7 @@ $documentRequestTabs = [
     'pending' => ['label' => 'Pending', 'count' => $documentRequestStats['pending']],
     'processing' => ['label' => 'Processing', 'count' => $documentRequestStats['processing']],
     'ready' => ['label' => 'Ready', 'count' => $documentRequestStats['ready']],
-    'rejected' => ['label' => 'Rejected', 'count' => $documentRequestStats['rejected']],
+    'rejected' => ['label' => 'Cancelled', 'count' => $documentRequestStats['rejected']],
 ];
 
 $documentRequestTabUrl = static function (string $tab) use ($documentRequestSearch): string {

@@ -151,7 +151,7 @@ public function document_request_status_label(string $status): string
         'for_payment' => 'Ready for payment',
         'ready' => 'Ready for pickup',
         'released' => 'Released',
-        'rejected' => 'Rejected',
+        'rejected' => 'Cancelled',
         'cancelled' => 'Cancelled',
         default => ucfirst(str_replace('_', ' ', $status)),
     };
@@ -312,8 +312,8 @@ public function official_document_request_action_label(string $status): string
     return match ($status) {
         'processing' => 'Processing',
         'ready' => 'Ready for pick up',
-        'released' => 'Claimed',
-        'rejected' => 'Reject',
+        'released' => 'Ready to Pick Up',
+        'rejected' => 'Cancel',
         default => ucfirst(str_replace('_', ' ', $status)),
     };
 }

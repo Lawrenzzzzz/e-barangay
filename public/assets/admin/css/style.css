@@ -26,6 +26,7 @@ body {
     min-width: 250px; max-width: 250px; background: var(--sidebar-bg);
     transition: transform 0.3s ease; border-right: 1px solid var(--card-border);
     height: 100vh; position: fixed; top: 0; left: 0; z-index: 1040; display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
 }
 .sidebar-header { padding: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--card-border); }
 .logo-circle {
@@ -594,10 +595,10 @@ body.dashboard-page .report-table tbody tr:nth-child(even) td {
 
 /* Budget mobile actions */
 body.dashboard-page .budget-actions-desktop { min-width: 150px; }
-body.dashboard-page .budget-actions-fab {
-    width: 44px; height: 44px; border-radius: 14px; padding: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 1.2rem; box-shadow: 0 8px 18px rgba(31,77,58,0.25);
+body.dashboard-page .budget-add-button {
+    min-height: 44px; border-radius: 14px; padding: 0 1rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    white-space: nowrap; box-shadow: 0 8px 18px rgba(31,77,58,0.25);
 }
 body.dashboard-page .budget-hero .dashboard-hero-meta {
     align-items: flex-end;
@@ -611,7 +612,7 @@ body.dashboard-page .budget-hero select.hero-select.form-select {
     body.dashboard-page .dashboard-hero-meta { margin-left: auto; }
 }
 
-body.dashboard-page .budget-actions-fab { display: inline-flex; }
+body.dashboard-page .budget-add-button { display: inline-flex; }
 
 /* Smooth modal transitions */
 #budgetActionsModal.fade .modal-dialog,
@@ -669,11 +670,14 @@ body.dashboard-page select.hero-select.form-select {
     cursor: pointer;
 }
 
-/* Budget hero mobile: keep + parallel to title */
+/* Budget hero mobile: keep the year selector and labeled add button visible */
 @media (max-width: 767.98px) {
-    body.dashboard-page .budget-hero { flex-wrap: nowrap; align-items: center; }
-    body.dashboard-page .budget-hero .page-header-title { flex: 1 1 auto; min-width: 0; }
-    body.dashboard-page .budget-hero .dashboard-hero-meta { flex: 0 0 auto; margin-left: 0.75rem; width: auto; }
+    body.dashboard-page .budget-hero { flex-wrap: wrap; align-items: center; }
+    body.dashboard-page .budget-hero .page-header-title { flex: 1 1 100%; min-width: 0; }
+    body.dashboard-page .budget-hero .dashboard-hero-meta {
+        flex: 1 1 100%; width: 100%; margin-left: 0; justify-content: space-between;
+    }
+    body.dashboard-page .budget-add-button { flex: 0 0 auto; }
 }
 
 /* Projects top search */

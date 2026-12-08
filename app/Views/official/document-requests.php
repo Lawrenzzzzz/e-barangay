@@ -15,7 +15,7 @@ declare(strict_types=1);
   <link rel="stylesheet" href="<?= url('assets/official/libs/bootstrap/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   
-  <link rel="stylesheet" href="<?= url('assets/official/css/ebarangay.css') ?>">
+  <link rel="stylesheet" href="<?= url('assets/official/css/ebarangay.css?v=2') ?>">
 </head>
 <body class="official-glass-page">
 
@@ -29,44 +29,43 @@ declare(strict_types=1);
     </div>
     
     <div class="nav flex-column py-2 flex-grow-1">
-      <div class="nav-section">Main</div>
-      <a class="nav-link" href="<?= url('official/dashboard') ?>">
-        <span class="nav-dot"></span><span>Dashboard</span>
+            <a class="nav-link" href="<?= url('official/dashboard') ?>">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
       </a>
       <?php if (can((int) current_user_id(), PERMISSION_MANAGE_PROJECTS)): ?>
       <a class="nav-link" href="<?= url('official/projects') ?>">
-        <span class="nav-dot"></span><span>Projects</span>
+        <i class="bi bi-kanban"></i><span>Projects</span>
       </a>
       <?php endif; ?>
       <?php if (can((int) current_user_id(), PERMISSION_MANAGE_BUDGET)): ?>
       <a class="nav-link" href="<?= url('official/budget') ?>">
-        <span class="nav-dot"></span><span>Budget</span>
+        <i class="bi bi-wallet2"></i><span>Budget</span>
       </a>
       <?php endif; ?>
       <a class="nav-link" href="<?= url('official/residents') ?>">
-        <span class="nav-dot"></span><span>Residents</span>
+        <i class="bi bi-people"></i><span>Residents</span>
       </a>
       
       <!-- ACTIVE HIGHLIGHT I2 SA DOCUMENT REQUESTS -->
       <a class="nav-link active" href="<?= url('official/document-requests') ?>">
-        <span class="nav-dot"></span><span>Document Requests</span>
+        <i class="bi bi-file-earmark-text"></i><span>Document Requests</span>
       </a>
       
       <a class="nav-link" href="<?= url('official/blotter') ?>">
-        <span class="nav-dot"></span><span>Blotter</span>
+        <i class="bi bi-journal-text"></i><span>Blotter</span>
       </a>
       <a class="nav-link" href="<?= url('official/announcements') ?>">
-        <span class="nav-dot"></span><span>Announcements</span>
+        <i class="bi bi-megaphone"></i><span>Announcements</span>
       </a>
       <a class="nav-link" href="<?= url('official/payments') ?>">
-        <span class="nav-dot"></span><span>Payments</span>
+        <i class="bi bi-cash-coin"></i><span>Payments</span>
       </a>
       <a class="nav-link" href="<?= url('official/reports') ?>">
-        <span class="nav-dot"></span><span>Reports</span>
+        <i class="bi bi-bar-chart-line"></i><span>Reports</span>
       </a>
       <div class="settings-parent">
         <a class="nav-link" href="<?= url('official/document-fees') ?>">
-          <span class="nav-dot"></span><span>Settings</span>
+          <i class="bi bi-gear"></i><span>Settings</span>
         </a>
         <button class="settings-caret-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#officialSettingsSubmenu" aria-expanded="false" aria-controls="officialSettingsSubmenu" aria-label="Toggle settings options">
           <i class="bi bi-chevron-down"></i>
@@ -75,9 +74,9 @@ declare(strict_types=1);
 
       <div class="collapse" id="officialSettingsSubmenu">
         <div class="settings-submenu">
-          <a class="nav-link" href="<?= url('official/document-fees') ?>"><span class="sub-dot"></span><span>Documents Fees</span></a>
-          <a class="nav-link" href="<?= url('official/change-password') ?>"><span class="sub-dot"></span><span>Change Password</span></a>
-          <a class="nav-link" href="<?= url('official/settings') ?>#profile-information"><span class="sub-dot"></span><span>Profile Information</span></a>
+          <a class="nav-link" href="<?= url('official/document-fees') ?>"><i class="bi bi-receipt"></i><span>Documents Fees</span></a>
+          <a class="nav-link" href="<?= url('official/change-password') ?>"><i class="bi bi-key"></i><span>Change Password</span></a>
+          <a class="nav-link" href="<?= url('official/settings') ?>#profile-information"><i class="bi bi-person-circle"></i><span>Profile Information</span></a>
         </div>
       </div>
     </div>
@@ -125,7 +124,7 @@ declare(strict_types=1);
           <input type="search" name="q" value="<?= $esc($documentRequestSearch) ?>" placeholder="Search reference, resident, or document..." aria-label="Search document requests">
         </form>
         <span class="text-muted small">
-          <?= $documentRequestStats['pending'] ?> pending · <?= $documentRequestStats['processing'] ?> processing · <?= $documentRequestStats['ready'] ?> ready · <?= $documentRequestStats['rejected'] ?> rejected
+          <?= $documentRequestStats['pending'] ?> pending · <?= $documentRequestStats['processing'] ?> processing · <?= $documentRequestStats['ready'] ?> ready · <?= $documentRequestStats['rejected'] ?> cancelled
         </span>
       </div>
 
@@ -181,7 +180,7 @@ declare(strict_types=1);
                             <?php
                               $isClaim = $action['status'] === 'released';
                               $confirm = $action['status'] === 'rejected'
-                                  ? 'Reject this document request?'
+                                  ? 'Cancel this document request?'
                                   : ($isClaim ? 'Mark this document as claimed?' : '');
                             ?>
                             <form method="post" action="<?= url('official/document-requests') ?>" class="d-inline"

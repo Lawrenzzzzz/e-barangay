@@ -53,4 +53,9 @@ class AdminController extends LegacyController
     {
         return $this->renderPage('admin/add-official-account', 'admin/add-official-account');
     }
+
+    public function officialAccounts(): string
+    {
+        return $this->renderPage('admin/official-accounts', 'admin/official-accounts');
+    }
 }

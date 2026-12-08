@@ -137,6 +137,53 @@ public function official_position_options(): array
     ];
 }
 
+public function official_accounts_list(): array
+{
+    $statement = db()->query(
+        "SELECT u.id, u.full_name, u.email, u.phone, u.status,
+                latest.requested_position, latest.employee_number
+         FROM users u
+         LEFT JOIN official_applications latest ON latest.id = (
+             SELECT MAX(application.id)
+             FROM official_applications application
+             WHERE application.user_id = u.id
+         )
+         WHERE u.account_type = 'official'
+           AND u.deleted_at IS NULL
+         ORDER BY u.full_name ASC, u.id ASC"
+    );
+
+    return array_map(static fn (array $row): array => [
+        'id' => (int) $row['id'],
+        'full_name' => (string) $row['full_name'],
+        'email' => (string) $row['email'],
+        'phone' => (string) ($row['phone'] ?? ''),
+        'status' => (string) $row['status'],
+        'position' => (string) ($row['requested_position'] ?? 'Barangay Official'),
+        'employee_number' => (string) ($row['employee_number'] ?? ''),
+    ], $statement->fetchAll());
+}
+
+public function delete_official_account(int $actorUserId, int $officialUserId): array
+{
+    if ($officialUserId < 1 || $officialUserId === $actorUserId) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Select a valid official account to delete.'];
+    }
+
+    $statement = db()->prepare(
+        "UPDATE users
+         SET status = 'deactivated', deleted_at = NOW()
+         WHERE id = ? AND account_type = 'official' AND deleted_at IS NULL"
+    );
+    $statement->execute([$officialUserId]);
+
+    if ($statement->rowCount() === 0) {
+        return ['ok' => false, 'status' => 404, 'error' => 'Official account was not found.'];
+    }
+
+    return ['ok' => true, 'message' => 'Official account deleted.'];
+}
+
 public function create_official_account(int $createdByUserId, array $input): array
 {
     $fullName = trim((string) ($input['full_name'] ?? ''));

@@ -50,6 +50,11 @@ declare(strict_types=1);
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="<?= url('admin/official-accounts') ?>">
+                                <i class="bi bi-people"></i><span>Official Accounts</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="<?= url('admin/change-password') ?>">
                                 <i class="bi bi-key"></i><span>Change Password</span>
                             </a>

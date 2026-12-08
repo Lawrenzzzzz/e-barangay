@@ -43,3 +43,8 @@ function create_announcement(array $input, int $userId): array
 {
     return (new \App\Models\AnnouncementModel())->create_announcement(...func_get_args());
 }
+
+function delete_announcement(int $announcementId, int $userId): array
+{
+    return (new \App\Models\AnnouncementModel())->delete_announcement(...func_get_args());
+}

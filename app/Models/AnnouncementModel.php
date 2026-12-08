@@ -132,4 +132,20 @@ public function create_announcement(array $input, int $userId): array
         'message' => 'Announcement posted successfully.',
     ];
 }
+
+public function delete_announcement(int $announcementId, int $userId): array
+{
+    if ($announcementId < 1 || $userId < 1) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Select a valid announcement to delete.'];
+    }
+
+    $statement = db()->prepare('DELETE FROM announcements WHERE id = ? AND created_by = ?');
+    $statement->execute([$announcementId, $userId]);
+
+    if ($statement->rowCount() === 0) {
+        return ['ok' => false, 'status' => 404, 'error' => 'Announcement was not found or you cannot delete it.'];
+    }
+
+    return ['ok' => true, 'message' => 'Announcement deleted successfully.'];
+}
 }

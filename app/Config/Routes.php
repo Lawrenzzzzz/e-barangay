@@ -27,6 +27,7 @@ $routes->get('admin/projects', 'AdminController::projects');
 $routes->get('admin/settings', 'AdminController::settings');
 $routes->get('admin/change-password', 'AdminController::changePassword');
 $routes->get('admin/add-official-account', 'AdminController::addOfficialAccount');
+$routes->get('admin/official-accounts', 'AdminController::officialAccounts');
 
 $routes->get('official/dashboard', 'OfficialController::dashboard');
 $routes->get('official/residents', 'OfficialController::residents');

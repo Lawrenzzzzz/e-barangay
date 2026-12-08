@@ -6,7 +6,8 @@ $initialBudget = get_budget($currentYear);
 $budgetsByYear = [];
 foreach ($budgetSampleYears as $year => $sample) {
     $year = (int) $year;
-    if ($year > $currentYear) {
+    // Current-year figures must come from the live budget so budget actions stay available.
+    if ($year >= $currentYear) {
         continue;
     }
     $allocations = array_fill_keys(budget_sectors(), 0.0);
@@ -117,8 +118,8 @@ $formatShort = static function (float $amount): string {
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <button class="btn btn-primary-green budget-actions-fab" id="budget-add-fab" data-add-budget-action type="button" data-bs-target="#budgetActionsModal" data-bs-toggle="modal" aria-label="Budget actions">
-                    <i class="bi bi-plus-lg"></i>
+                <button class="btn btn-primary-green budget-add-button" id="budget-add-fab" data-add-budget-action type="button" data-bs-target="#addBudgetModal" data-bs-toggle="modal" aria-label="Add budget">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add Budget</span>
                 </button>
             </div>
         </div>
