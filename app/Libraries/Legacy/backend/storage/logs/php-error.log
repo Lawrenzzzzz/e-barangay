@@ -1,0 +1,5 @@
+[06-Dec-2026 00:05:33 Asia/Manila] PHP Warning:  session_name(): Session name cannot be changed after headers have already been sent in D:\xampp\htdocs\ebarangaysystem\app\Libraries\Legacy\backend\bootstrap.php on line 77
+[06-Dec-2026 00:05:33 Asia/Manila] PHP Warning:  ini_set(): Session ini settings cannot be changed after headers have already been sent in D:\xampp\htdocs\ebarangaysystem\app\Libraries\Legacy\backend\bootstrap.php on line 78
+[06-Dec-2026 00:05:33 Asia/Manila] PHP Warning:  ini_set(): Session ini settings cannot be changed after headers have already been sent in D:\xampp\htdocs\ebarangaysystem\app\Libraries\Legacy\backend\bootstrap.php on line 79
+[06-Dec-2026 00:05:33 Asia/Manila] PHP Warning:  session_set_cookie_params(): Session cookie parameters cannot be changed after headers have already been sent in D:\xampp\htdocs\ebarangaysystem\app\Libraries\Legacy\backend\bootstrap.php on line 80
+[06-Dec-2026 00:05:33 Asia/Manila] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in D:\xampp\htdocs\ebarangaysystem\app\Libraries\Legacy\backend\bootstrap.php on line 87

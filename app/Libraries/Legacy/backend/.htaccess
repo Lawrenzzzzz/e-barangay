@@ -1,0 +1,6 @@
+# The backend is only loaded by the front controller; block direct web access.
+Require all denied
+
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>

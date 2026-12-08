@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^(?:app|build|builds|database|docs|tests|writable|vendor)(?:/|$) - [F,L]
+    RewriteRule ^(?:\.env|env|composer\.(?:json|lock)|spark|preload\.php|phpunit(?:\.dist)?\.xml)(?:$|/) - [F,L]
+    RewriteRule ^.+\.sql$ - [F,L]
+
+    RewriteRule ^$ public/index.php [L]
+
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

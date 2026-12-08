@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/bootstrap.php';
+
+$attendanceRoles = ['admin', 'captain', 'super_admin'];
+$currentUser = require_active_account_page('attendance/login');
+
+$attendanceRoleCode = (string) ($currentUser['role_code'] ?? '');
+if (!in_array($attendanceRoleCode, $attendanceRoles, true)) {
+    $attendanceHome = in_array($attendanceRoleCode, ['official', 'staff', 'kagawad', 'secretary', 'treasurer'], true)
+        ? 'official/dashboard'
+        : 'dashboard';
+    eb_redirect($attendanceHome);
+}
+
+$esc = static function ($value): string {
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+};
+$csrf = eb_csrf_token();
+
+$attendanceUserName = trim((string) ($currentUser['account_full_name'] ?? ''));
+if ($attendanceUserName === '') {
+    $attendanceUserName = trim((string) ($currentUser['full_name'] ?? ''));
+}
+if ($attendanceUserName === '') {
+    $attendanceUserName = trim((string) ($currentUser['email'] ?? '')) ?: 'Barangay Official';
+}
+$attendanceRoleName = trim((string) ($currentUser['role_name'] ?? '')) ?: 'Barangay Official';
