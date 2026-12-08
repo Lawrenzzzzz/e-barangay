@@ -16,10 +16,16 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="<?= url('assets/auth/styles.css') ?>">
+    <link rel="preload" as="image" href="<?= url('assets/auth/barangay-hall-opt.jpg') ?>" fetchpriority="high">
+    <link rel="preload" as="image" href="<?= url('assets/auth/eb-logo.png') ?>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+    <link rel="stylesheet" href="<?= url('assets/auth/styles.css') . '?v=' . filemtime(FCPATH . 'assets/auth/styles.css') ?>">
+    <noscript><style>.page-loader{display:none !important}.hero-rule{transform:none}.hero-kicker,.hero-figure,.hero-btns{opacity:1}.hero-line>span{transform:none}</style></noscript>
 </head>
-<body id="top">
+<body id="top" class="landing">
+    <div class="page-loader" id="page-loader" role="status" aria-label="Loading page">
+        <img src="<?= url('assets/auth/eb-logo.png') ?>" alt="" width="620" height="518">
+    </div>
     <header class="site-header">
         <div class="container header-in">
             <a href="#top" class="logo">
@@ -42,20 +48,12 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
             </nav>
             <div class="header-actions">
                 <span data-auth="out" class="inl">
-                    <a class="btn btn-ghost" href="<?= url('login') ?>">
+                    <a class="btn btn-primary btn-pill" href="<?= url('login') ?>">
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                             <path d="m10 17 5-5-5-5M15 12H3"/>
                         </svg>
                         Sign in
-                    </a>
-                    <a class="btn btn-primary btn-pill" href="<?= url('signup') ?>">
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M19 8v6M22 11h-6"/>
-                        </svg>
-                        Register
                     </a>
                 </span>
                 <a data-auth="in" class="btn btn-primary btn-pill hidden" href="<?= url('dashboard') ?>">
@@ -86,7 +84,7 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
         <nav>
             <a href="#services">Services</a>
             <a href="#announcements">Announcements</a>
-            <a href="#about">Our barangay</a>
+            <a href="#about">Our Barangay</a>
             <a href="#contact">Contact</a>
         </nav>
         <div class="actions">
@@ -100,28 +98,17 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 
     <main>
         <section class="hero">
-            <img class="hero-bg" src="<?= url('assets/auth/barangay-hall.jpg') ?>" alt="Barangay hall and community plaza" width="1600" height="1000">
+            <img class="hero-bg" src="<?= url('assets/auth/barangay-hall-opt.jpg') ?>" alt="Barangay hall and community plaza" width="1280" height="800" fetchpriority="high" decoding="async">
             <div class="hero-overlay"></div>
             <span class="hero-figure" aria-hidden="true">eB</span>
             <div class="container hero-in">
                 <div class="hero-copy">
-                    <p class="hero-kicker"><span class="hero-rule"></span>Malasakit &middot; Aksyon &middot; Pag-unlad</p>
                     <h1 class="hero-title">
-                        <span class="hero-line"><span>Serbisyong barangay,</span></span>
+                        <span class="hero-line"><span>Serbisyong Barangay,</span></span>
                         <span class="hero-line hero-line-accent"><span>mas malapit</span></span>
                         <span class="hero-line"><span>sa iyo.</span></span>
                     </h1>
                     <p class="hero-standfirst">Access essential services, receive community updates, and connect with your barangay &mdash; wherever you are.</p>
-                    <div class="hero-btns">
-                        <a class="btn btn-lg btn-gold" href="<?= url('signup') ?>">
-                            Create resident account
-                            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M5 12h14"/>
-                                <path d="m12 5 7 7-7 7"/>
-                            </svg>
-                        </a>
-                        <a class="btn btn-lg btn-hero-outline" href="<?= url('login') ?>">Sign in to portal</a>
-                    </div>
                 </div>
             </div>
             <div class="hero-stats">
@@ -292,7 +279,7 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 
     <div id="toasts" aria-live="polite"></div>
     <script>window.EB_BASE = <?= json_encode(url('')) ?>;</script>
-    <script src="<?= url('assets/auth/app.js') ?>"></script>
+    <script src="<?= url('assets/auth/app.js') . '?v=' . filemtime(FCPATH . 'assets/auth/app.js') ?>"></script>
     <script>
       (() => {
         const endpoint = <?= json_encode(url('api/public-stats')) ?>;
@@ -325,6 +312,43 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 
         refresh();
         window.setInterval(refresh, 15000);
+      })();
+    </script>
+    <script>
+      (() => {
+        const ready = () => {
+          document.documentElement.classList.add('page-ready');
+          document.documentElement.dispatchEvent(new Event('page-ready'));
+        };
+        const loader = document.getElementById('page-loader');
+        if (!loader) {
+          ready();
+          return;
+        }
+        let done = false;
+        const hide = () => {
+          if (done) {
+            return;
+          }
+          done = true;
+          loader.classList.add('is-hidden');
+          window.setTimeout(() => {
+            loader.remove();
+            ready();
+          }, 600);
+        };
+        const hero = document.querySelector('.hero-bg');
+        if (hero) {
+          if (hero.complete && hero.naturalWidth > 0) {
+            hide();
+          } else {
+            hero.addEventListener('load', hide, { once: true });
+            hero.addEventListener('error', hide, { once: true });
+          }
+        } else {
+          hide();
+        }
+        window.setTimeout(hide, 12000);
       })();
     </script>
 </body>

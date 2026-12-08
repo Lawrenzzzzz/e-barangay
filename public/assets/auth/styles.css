@@ -7,18 +7,23 @@
   --primary-foreground: oklch(0.985 0.006 110);
   --secondary: oklch(0.968 0.007 248);
   --muted: oklch(0.96 0.012 126);
-  --muted-foreground: oklch(0.5 0.025 156);
+  --muted-foreground: oklch(0.46 0.028 156);
   --destructive: oklch(0.577 0.245 27.3);
   --border: oklch(0.89 0.018 135);
   --input: oklch(0.86 0.023 140);
   --ring: oklch(0.51 0.1 157);
   --civic-soft: oklch(0.965 0.02 110);
   --civic-gold: oklch(0.84 0.16 91);
+  --gold-500: #d3b25a;
   --civic-ink: oklch(0.19 0.03 157);
   --poster-red: oklch(0.64 0.19 27);
   --success: oklch(0.43 0.12 152);
   --font-sans: "Manrope", sans-serif;
   --font-display: "Fraunces", serif;
+}
+.landing {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
 }
 *,
 *::before,
@@ -76,6 +81,40 @@ svg.i {
 }
 .hidden {
   display: none !important;
+}
+/* page loader */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b4332;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
+}
+.page-loader img {
+  width: min(75vw, 360px);
+  height: auto;
+  animation: loader-pulse 1.6s ease-in-out infinite;
+}
+.page-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes loader-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 .container {
   max-width: 80rem;
@@ -202,23 +241,66 @@ svg.i {
   text-underline-offset: 2px;
 }
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
-  background: color-mix(in oklab, var(--background) 95%, transparent);
+  --nav-green: color-mix(in oklab, var(--primary) 60%, var(--civic-ink));
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--primary-foreground) 14%, transparent);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--nav-green) 96%, transparent) 0%,
+    color-mix(in oklab, var(--nav-green) 82%, transparent) 100%
+  );
+  backdrop-filter: blur(12px) saturate(120%);
+  color: var(--primary-foreground);
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.site-header.scrolled {
+  border-bottom-color: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+  background: var(--nav-green);
   backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.12);
+}
+.site-header .nav-main a:hover {
+  color: var(--civic-gold);
+}
+.site-header .header-actions .btn-primary {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.site-header .header-actions .btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary-foreground) 88%, transparent);
+}
+.site-header .menu-btn {
+  background: var(--primary-foreground);
+  color: var(--primary);
+  border-color: transparent;
+}
+.site-header .logo-mark {
+  background: transparent;
+  color: var(--gold-500);
+}
+.site-header .logo small {
+  color: color-mix(in oklab, var(--primary-foreground) 78%, transparent);
 }
 .header-in {
   display: flex;
   height: 4.5rem;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 1.75rem;
 }
 .logo {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin-right: auto;
 }
 .logo-mark {
   display: flex;
@@ -258,6 +340,9 @@ svg.i {
   display: none;
   gap: 0.5rem;
   align-items: center;
+}
+.menu-btn {
+  margin-left: auto;
 }
 @media (min-width: 1024px) {
   .nav-main {
@@ -412,7 +497,7 @@ svg.i {
   will-change: transform;
 }
 .hero-line-accent > span {
-  color: var(--poster-red);
+  color: var(--gold-500);
   font-style: italic;
 }
 .hero-standfirst {
@@ -465,32 +550,46 @@ svg.i {
   color: color-mix(in oklab, var(--primary-foreground) 65%, transparent);
 }
 /* poster motion — rule draws, kicker lifts, figure drops,
-   headline rises line-by-line, standfirst fades, actions settle */
+   headline rises line-by-line, actions settle.
+   Held in a hidden state until html.page-ready (loader done),
+   then the animations play from their keyframe starts */
 .hero-rule {
-  animation: poster-rule 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both;
+  transform: scaleX(0);
 }
 .hero-kicker {
-  animation: poster-fade 0.5s ease-out 0.1s both;
+  opacity: 0;
 }
 .hero-figure {
-  animation: poster-figure 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  opacity: 0;
 }
 .hero-line > span {
-  animation: poster-line 0.62s cubic-bezier(0.22, 0.68, 0.16, 1) both;
-}
-.hero-line:nth-child(1) > span {
-  animation-delay: 0.16s;
-}
-.hero-line:nth-child(2) > span {
-  animation-delay: 0.24s;
-}
-.hero-line:nth-child(3) > span {
-  animation-delay: 0.32s;
-}
-.hero-standfirst {
-  animation: poster-fade 0.55s ease-out 0.44s both;
+  transform: translateY(112%);
 }
 .hero-btns {
+  opacity: 0;
+}
+.page-ready .hero-rule {
+  animation: poster-rule 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both;
+}
+.page-ready .hero-kicker {
+  animation: poster-fade 0.5s ease-out 0.1s both;
+}
+.page-ready .hero-figure {
+  animation: poster-figure 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+.page-ready .hero-line > span {
+  animation: poster-line 1.05s cubic-bezier(0.22, 0.68, 0.16, 1) both;
+}
+.page-ready .hero-line:nth-child(1) > span {
+  animation-delay: 0.15s;
+}
+.page-ready .hero-line:nth-child(2) > span {
+  animation-delay: 0.35s;
+}
+.page-ready .hero-line:nth-child(3) > span {
+  animation-delay: 0.55s;
+}
+.page-ready .hero-btns {
   animation: poster-fade 0.55s ease-out 0.54s both;
 }
 @keyframes poster-rule {
@@ -543,6 +642,27 @@ html.reveal-ready [data-reveal] {
 html.reveal-ready [data-reveal].reveal-in {
   opacity: 1;
   transform: none;
+}
+/* word-by-word slide-up reveal */
+.landing .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.15em 0;
+  margin: -0.15em 0;
+}
+.landing .word-inner {
+  display: inline-block;
+  transform: translateY(120%);
+  transition: transform 1.15s cubic-bezier(0.22, 0.68, 0.16, 1);
+  transition-delay: calc(var(--wi, 0) * 90ms);
+  will-change: transform;
+}
+.landing .words-in .word-inner {
+  transform: translateY(0);
+}
+.landing .hero-standfirst {
+  animation: none;
 }
 @media (max-width: 767px) {
   .hero-figure {
@@ -605,7 +725,7 @@ html.reveal-ready [data-reveal].reveal-in {
 .sec-head > p {
   max-width: 28rem;
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 @media (min-width: 640px) {
   .sec-head {
@@ -662,7 +782,7 @@ html.reveal-ready [data-reveal].reveal-in {
   margin-top: 0.75rem;
   min-height: 3rem;
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--muted-foreground);
 }
 .card-svc .btn {
@@ -680,7 +800,7 @@ html.reveal-ready [data-reveal].reveal-in {
 .ann-grid > div > p {
   margin-top: 1.25rem;
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .ann-list {
   border-top: 1px solid var(--border);
@@ -707,6 +827,7 @@ html.reveal-ready [data-reveal].reveal-in {
 .ann p {
   margin-top: 0.25rem;
   font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--muted-foreground);
 }
 .about {
@@ -805,7 +926,7 @@ html.reveal-ready [data-reveal].reveal-in {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: color-mix(in oklab, var(--primary-foreground) 55%, transparent);
+  color: color-mix(in oklab, var(--primary-foreground) 70%, transparent);
 }
 .ct b {
   display: block;
@@ -1275,13 +1396,7 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
 }
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    scroll-behavior: smooth;
   }
 }
 .inl {

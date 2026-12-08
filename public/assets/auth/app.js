@@ -75,6 +75,124 @@
     }
   }
 
+  const siteHeader = $(".site-header");
+  if (siteHeader) {
+    const syncHeader = () =>
+      siteHeader.classList.toggle("scrolled", window.scrollY > 24);
+    syncHeader();
+    window.addEventListener("scroll", syncHeader, { passive: true });
+  }
+
+  let replayWords = null;
+  if (document.body.classList.contains("landing")) {
+    const splitWords = (el) => {
+      if (el.children.length) return false;
+      const text = el.textContent;
+      if (!text || !text.trim()) return false;
+      const frag = document.createDocumentFragment();
+      let index = 0;
+      text.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "word";
+        span.style.setProperty("--wi", Math.min(index++, 12));
+        const inner = document.createElement("span");
+        inner.className = "word-inner";
+        inner.textContent = part;
+        span.appendChild(inner);
+        frag.appendChild(span);
+      });
+      el.textContent = "";
+      el.appendChild(frag);
+      return true;
+    };
+
+    $$(
+      ".hero-standfirst, .kicker, .title, .sec-head .muted, .card-svc h3, " +
+        ".card-svc p, .ann h3, .ann p, .about .muted, .quote blockquote, " +
+        ".quote p, .ct small, .ct b, .nums strong, .nums p",
+    ).forEach((el) => splitWords(el));
+
+    const setWords = (container) => container.classList.add("words-in");
+    const resetWords = (container) => {
+      const inners = container.querySelectorAll(".word-inner");
+      if (!inners.length) return false;
+      inners.forEach((el) => (el.style.transition = "none"));
+      container.classList.remove("words-in");
+      void container.offsetWidth;
+      inners.forEach((el) => (el.style.transition = ""));
+      return true;
+    };
+
+    const heroStand = $(".hero-standfirst");
+    const startHeroWords = () => {
+      if (heroStand) window.setTimeout(() => setWords(heroStand), 700);
+    };
+    const docEl = document.documentElement;
+    if (
+      docEl.classList.contains("page-ready") ||
+      !document.querySelector(".page-loader")
+    ) {
+      startHeroWords();
+    } else {
+      docEl.addEventListener("page-ready", startHeroWords, { once: true });
+    }
+
+    const sections = $$("[data-reveal]");
+    if ("IntersectionObserver" in window) {
+      const wio = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (
+              entry.isIntersecting &&
+              !entry.target.classList.contains("words-in")
+            ) {
+              setWords(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2, rootMargin: "0px 0px -6% 0px" },
+      );
+      sections.forEach((s) => wio.observe(s));
+    } else {
+      sections.forEach(setWords);
+    }
+
+    replayWords = (container) => {
+      if (!container || !container.hasAttribute("data-reveal")) return;
+      if (!resetWords(container)) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        setWords(container);
+      }
+    };
+  }
+
+  $$('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      let target = null;
+      try {
+        target = document.querySelector(href);
+      } catch (e) {
+        target = null;
+      }
+      if (!target) return;
+      event.preventDefault();
+      if (replayWords) replayWords(target);
+      const header = $(".site-header");
+      const offset = header ? header.offsetHeight + 8 : 0;
+      const top =
+        target.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+    });
+  });
+
   const dr = $("#open-drawer");
   if (dr) {
     const b = document.body,
