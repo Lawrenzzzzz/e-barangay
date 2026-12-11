@@ -177,6 +177,11 @@ function url(string $path = ''): string
     return $path === '' ? BASE_PATH : BASE_PATH . '/' . $path;
 }
 
+function home_url(): string
+{
+    return BASE_PATH === '' ? '/' : BASE_PATH;
+}
+
 function eb_redirect(string $path): never
 {
     header('Location: ' . (str_starts_with($path, 'http') ? $path : url($path)));

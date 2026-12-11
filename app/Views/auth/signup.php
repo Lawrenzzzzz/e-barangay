@@ -25,7 +25,7 @@ declare(strict_types=1);
         <img class="brand-photo" src="<?= url('assets/auth/barangay-hall.jpg') ?>" alt="" width="1600" height="1000">
         <div class="brand-scrim" aria-hidden="true"></div>
         <div class="brand-content">
-            <a class="brand" href="<?= url('') ?>">
+            <a class="brand" href="<?= home_url() ?>">
                 <span class="brand-mark">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
@@ -73,7 +73,7 @@ declare(strict_types=1);
 
     <section class="auth-side">
         <div class="auth-top">
-            <a class="back-link" href="<?= url('') ?>">
+            <a class="back-link" href="<?= home_url() ?>">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16">
                     <path d="m12 19-7-7 7-7"/>
                     <path d="M19 12H5"/>
@@ -86,7 +86,7 @@ declare(strict_types=1);
         <div class="auth-center">
             <div class="auth-card" id="auth" data-initial="signup">
                 <header class="auth-head">
-                    <a class="mobile-brand" href="<?= url('') ?>">
+                    <a class="mobile-brand" href="<?= home_url() ?>">
                         <span class="brand-mark">
                             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>

@@ -27,7 +27,7 @@
         <p class="eyebrow" style="justify-content:center;color:var(--green-700)">Error 404</p>
         <h1 style="font-size:3rem;line-height:1">Page not found</h1>
         <p>The page you&rsquo;re looking for doesn&rsquo;t exist or has been moved.</p>
-        <a class="btn btn-primary btn-full" href="<?= url('') ?>" style="margin-top:24px;height:50px">Go home</a>
+        <a class="btn btn-primary btn-full" href="<?= home_url() ?>" style="margin-top:24px;height:50px">Go home</a>
     </div>
 </main>
 </body>
