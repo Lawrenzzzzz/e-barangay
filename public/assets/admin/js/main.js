@@ -41,8 +41,7 @@ const initAdminDashboard = (root) => {
 
         const raw = match[0];
         const target = Number(raw.replace(/,/g, ""));
-        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!Number.isFinite(target) || target === 0 || reduceMotion) {
+        if (!Number.isFinite(target) || target === 0) {
             element.textContent = text;
             return;
         }

@@ -222,8 +222,8 @@ $initials = static function (string $name): string {
 <script>window.DASHBOARD_SAMPLE_YEARS = <?= json_encode($dashboardSampleYears ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
-<script src="<?= url('assets/admin/js/charts.js') ?>"></script>
+<script src="<?= url('assets/admin/js/charts.js') . '?v=' . filemtime(FCPATH . 'assets/admin/js/charts.js') ?>"></script>
 <script>window.EB_BASE = <?= json_encode(url('')) ?>;</script>
-<script src="<?= url('assets/admin/js/main.js') ?>"></script>
+<script src="<?= url('assets/admin/js/main.js') . '?v=' . filemtime(FCPATH . 'assets/admin/js/main.js') ?>"></script>
 </body>
 </html>
