@@ -25,6 +25,67 @@ const initAdminDashboard = (root) => {
     };
     const money = (value) => currencyFormat.format(Number(value) || 0);
 
+    let animateOnce = true;
+
+    const animateValue = (element, finalText, duration = 1200) => {
+        if (!element) {
+            return;
+        }
+
+        const text = String(finalText);
+        const match = text.match(/-?\d[\d,]*(?:\.\d+)?/);
+        if (!match) {
+            element.textContent = text;
+            return;
+        }
+
+        const raw = match[0];
+        const target = Number(raw.replace(/,/g, ""));
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!Number.isFinite(target) || target === 0 || reduceMotion) {
+            element.textContent = text;
+            return;
+        }
+
+        const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+        const grouped = raw.includes(",");
+        const prefix = text.slice(0, match.index);
+        const suffix = text.slice(match.index + raw.length);
+        const startTime = performance.now();
+
+        const frame = (now) => {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = target * eased;
+            const formatted = grouped
+                ? current.toLocaleString("en-PH", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+                : current.toFixed(decimals);
+
+            element.textContent = prefix + formatted + suffix;
+
+            if (progress < 1) {
+                requestAnimationFrame(frame);
+            } else {
+                element.textContent = text;
+            }
+        };
+
+        requestAnimationFrame(frame);
+    };
+
+    const renderStat = (id, value) => {
+        const element = document.getElementById(id);
+        if (!element) {
+            return;
+        }
+
+        if (animateOnce) {
+            animateValue(element, value);
+        } else {
+            element.textContent = value;
+        }
+    };
+
     const buildOfficialLoginRow = (login) => {
         const row = document.createElement("tr");
 
@@ -101,24 +162,31 @@ const initAdminDashboard = (root) => {
 
         const budget = data.budget || {};
         const residents = data.residents || {};
+        const blotter = data.blotter || {};
 
         setText("budget-sector-header", `FY ${budget.year || ""} Budget by Sector`);
-        setText("kpi-total-budget", money(budget.total));
+        renderStat("kpi-total-budget", money(budget.total));
         setText("kpi-total-budget-sub", `FY ${budget.year || ""} enacted`);
-        setText("kpi-disbursed", money(budget.disbursed));
-        setText("kpi-disbursed-sub", `${Number(budget.utilization || 0).toFixed(1)}% utilization`);
+        renderStat("kpi-disbursed", money(budget.disbursed));
+        renderStat("kpi-disbursed-sub", `${Number(budget.utilization || 0).toFixed(1)}% utilization`);
 
-        setText("kpi-total-residents", numberFormat.format(residents.total || 0));
-        setText("kpi-total-residents-sub", `${numberFormat.format(residents.new_this_month || 0)} new this month`);
-        setText("kpi-voters", numberFormat.format(residents.voters || 0));
-        setText("kpi-voters-sub", `${Number(residents.voter_pct || 0).toFixed(1)}% of residents (18+)`);
+        renderStat("kpi-total-residents", numberFormat.format(residents.total || 0));
+        renderStat("kpi-total-residents-sub", `${numberFormat.format(residents.new_this_month || 0)} new this month`);
+        renderStat("kpi-voters", numberFormat.format(residents.voters || 0));
+        renderStat("kpi-voters-sub", `${Number(residents.voter_pct || 0).toFixed(1)}% of residents (18+)`);
 
-        setText("gender-male-count", numberFormat.format(residents.male || 0));
-        setText("gender-male-pct", Math.round(Number(residents.male_pct || 0)));
-        setText("gender-female-count", numberFormat.format(residents.female || 0));
-        setText("gender-female-pct", Math.round(Number(residents.female_pct || 0)));
+        renderStat("gender-male-count", numberFormat.format(residents.male || 0));
+        renderStat("gender-male-pct", Math.round(Number(residents.male_pct || 0)));
+        renderStat("gender-female-count", numberFormat.format(residents.female || 0));
+        renderStat("gender-female-pct", Math.round(Number(residents.female_pct || 0)));
         setWidth("gender-male-bar", Number(residents.male_pct || 0));
         setWidth("gender-female-bar", Number(residents.female_pct || 0));
+
+        renderStat("blotter-total-meta", numberFormat.format(blotter.total || 0));
+        renderStat("blotter-resolved-meta", numberFormat.format(blotter.resolved || 0));
+        renderStat("blotter-resolved-rate", Math.round(Number(blotter.resolved_rate || 0)));
+
+        animateOnce = false;
 
         if (typeof window.renderDashboardCharts === "function") {
             window.renderDashboardCharts(data);

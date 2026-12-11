@@ -146,8 +146,8 @@ $initials = static function (string $name): string {
                             <div class="progress-bar" role="progressbar" id="gender-female-bar" style="width: <?= (int) $residents['female_pct'] ?>%; background-color: #c07c3b;" aria-valuenow="<?= (int) $residents['female_pct'] ?>" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                         <div class="d-flex justify-content-between mt-3 small dashboard-meta">
-                            <span><?= $number($blotter['total']) ?> blotter reports</span>
-                            <span><?= $number($blotter['resolved']) ?> resolved (<?= number_format((float) $blotter['resolved_rate'], 0) ?>%)</span>
+                            <span><span id="blotter-total-meta"><?= $number($blotter['total']) ?></span> blotter reports</span>
+                            <span><span id="blotter-resolved-meta"><?= $number($blotter['resolved']) ?></span> resolved (<span id="blotter-resolved-rate"><?= number_format((float) $blotter['resolved_rate'], 0) ?></span>%)</span>
                         </div>
                     </div>
                 </div>
