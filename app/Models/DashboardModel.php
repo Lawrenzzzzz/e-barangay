@@ -245,9 +245,13 @@ public function admin_dashboard_sample_years(array $recentOfficialLogins = []): 
         }
 
         $years = [];
+        $currentYear = (int) date('Y');
 
         foreach ($rows as $row) {
             $year = (int) $row['fiscal_year'];
+            if ($year >= $currentYear) {
+                continue;
+            }
             $labels = json_decode((string) $row['population_labels'], true);
             $values = json_decode((string) $row['population_data'], true);
             $total = (float) $row['total_budget'];
