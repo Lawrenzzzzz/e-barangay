@@ -27,7 +27,7 @@ const initAdminDashboard = (root) => {
 
     let animateOnce = true;
 
-    const animateValue = (element, finalText, duration = 1200) => {
+    const animateValue = (element, finalText, duration = 700) => {
         if (!element) {
             return;
         }
