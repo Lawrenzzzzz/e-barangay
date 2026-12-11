@@ -299,27 +299,32 @@ public function admin_dashboard_sample_years(array $recentOfficialLogins = []): 
 
 public function public_landing_resident_stats(): array
 {
-    $years = admin_dashboard_sample_years();
-    $year = (int) date('Y');
-    $residents = $years[$year]['residents'] ?? null;
+    try {
+        $years = admin_dashboard_sample_years();
+        $year  = (int) date('Y');
+        $residents = $years[$year]['residents'] ?? null;
 
-    if ($residents === null && $years !== []) {
-        $latestYear = max(array_map('intval', array_keys($years)));
-        $residents = $years[$latestYear]['residents'] ?? null;
-    }
+        if ($residents === null && $years !== []) {
+            $latestYear = max(array_map('intval', array_keys($years)));
+            $residents  = $years[$latestYear]['residents'] ?? null;
+        }
 
-    if ($residents !== null) {
+        if ($residents !== null) {
+            return [
+                'total'  => (int) ($residents['total'] ?? 0),
+                'voters' => (int) ($residents['voters'] ?? 0),
+            ];
+        }
+
+        $stats = official_resident_demographics();
+
         return [
-            'total' => (int) ($residents['total'] ?? 0),
-            'voters' => (int) ($residents['voters'] ?? 0),
+            'total'  => (int) ($stats['total'] ?? 0),
+            'voters' => (int) ($stats['voters'] ?? 0),
         ];
+    } catch (Throwable $exception) {
+        log_message('error', 'public_landing_resident_stats failed: {message}', ['message' => $exception->getMessage()]);
+        return ['total' => 0, 'voters' => 0];
     }
-
-    $stats = official_resident_demographics();
-
-    return [
-        'total' => (int) ($stats['total'] ?? 0),
-        'voters' => (int) ($stats['voters'] ?? 0),
-    ];
 }
 }
