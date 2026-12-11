@@ -12,6 +12,8 @@ $attendanceDateLabel = date('l, F j, Y');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= $esc($csrf) ?>">
     <title>Attendance | e-Barangay Bucana</title>
+    <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <meta name="description" content="Barangay Bucana attendance portal for officials and staff.">
     <meta property="og:title" content="Attendance | e-Barangay Bucana">
     <meta property="og:description" content="Barangay Bucana attendance portal for officials and staff.">

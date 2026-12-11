@@ -19,6 +19,8 @@ $residentArchiveDays = $residentArchiveDays ?? (function_exists('resident_archiv
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Residents - E-Barangay Official</title>
+  <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+  <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

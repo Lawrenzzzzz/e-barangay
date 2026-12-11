@@ -9,6 +9,8 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Barangay Bucana | Serbisyong Malapit sa Iyo</title>
+    <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <meta name="description" content="Access resident services, barangay announcements, emergency contacts, and your secure Barangay Bucana account.">
     <meta property="og:title" content="Barangay Bucana | Serbisyong Malapit sa Iyo">
     <meta property="og:description" content="A connected, caring, and responsive barangay for every resident.">

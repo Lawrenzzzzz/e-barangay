@@ -8,6 +8,8 @@ declare(strict_types=1);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
     <title>Reset Password | Barangay Bucana</title>
+    <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <meta name="description" content="Set a new password for your Barangay Bucana account.">
     <meta property="og:title" content="Reset Password | Barangay Bucana">
     <meta property="og:description" content="Securely reset your barangay account password.">

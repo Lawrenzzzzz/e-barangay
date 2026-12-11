@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Page not found | Barangay Bucana</title>
+    <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+    <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <meta name="description" content="The page you are looking for does not exist.">
     <meta property="og:title" content="Page not found | Barangay Bucana">
     <meta property="og:description" content="The page you are looking for does not exist.">

@@ -7,6 +7,8 @@ declare(strict_types=1);
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barangay Bucana | Announcements</title>
+  <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
+  <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
   <link rel="stylesheet" href="<?= url('assets/resident/style.css') ?>?v=2">
 </head>
 <body>
