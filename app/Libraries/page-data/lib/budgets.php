@@ -9,6 +9,11 @@ function budget_sectors(): array
     return (new \App\Models\BudgetModel())->budget_sectors(...func_get_args());
 }
 
+function budget_years(): array
+{
+    return (new \App\Models\BudgetModel())->budget_years(...func_get_args());
+}
+
 function budget_row(int $year): ?array
 {
     return (new \App\Models\BudgetModel())->budget_row(...func_get_args());

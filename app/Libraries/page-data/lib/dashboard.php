@@ -24,11 +24,6 @@ function admin_dashboard_data(): array
     return (new \App\Models\DashboardModel())->admin_dashboard_data(...func_get_args());
 }
 
-function admin_dashboard_sample_years(array $recentOfficialLogins = []): array
-{
-    return (new \App\Models\DashboardModel())->admin_dashboard_sample_years(...func_get_args());
-}
-
 function public_landing_resident_stats(): array
 {
     return (new \App\Models\DashboardModel())->public_landing_resident_stats(...func_get_args());

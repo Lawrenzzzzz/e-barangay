@@ -4,28 +4,15 @@ declare(strict_types=1);
 $currentYear = (int) date('Y');
 $initialBudget = get_budget($currentYear);
 $budgetsByYear = [];
-foreach ($budgetSampleYears as $year => $sample) {
+foreach (budget_years() as $year) {
     $year = (int) $year;
-    // Current-year figures must come from the live budget so budget actions stay available.
-    if ($year >= $currentYear) {
-        continue;
-    }
-    $allocations = array_fill_keys(budget_sectors(), 0.0);
-    $disbursements = array_fill_keys(budget_sectors(), 0.0);
-    foreach ($sample['budget']['sectors'] ?? [] as $sector) {
-        $name = (string) ($sector['name'] ?? '');
-        if (array_key_exists($name, $allocations)) {
-            $allocations[$name] = (float) ($sector['allocated'] ?? 0);
-            $disbursements[$name] = (float) ($sector['disbursed'] ?? 0);
-        }
-    }
+    $budget = get_budget($year);
     $budgetsByYear[$year] = [
-        'total_budget' => (float) ($sample['budget']['total'] ?? 0),
-        'disbursed_total' => (float) ($sample['budget']['disbursed'] ?? 0),
-        'allocations' => $allocations,
-        'disbursed_allocations' => $disbursements,
-        'allocation_locked' => true,
-        'is_sample' => true,
+        'total_budget' => (float) $budget['total_budget'],
+        'disbursed_total' => (float) $budget['disbursed_total'],
+        'allocations' => $budget['allocations'],
+        'disbursed_allocations' => $budget['disbursed_allocations'],
+        'allocation_locked' => (bool) $budget['allocation_locked'],
     ];
 }
 if (!isset($budgetsByYear[$currentYear])) {
@@ -35,7 +22,6 @@ if (!isset($budgetsByYear[$currentYear])) {
         'allocations' => $initialBudget['allocations'],
         'disbursed_allocations' => $initialBudget['disbursed_allocations'],
         'allocation_locked' => (bool) $initialBudget['allocation_locked'],
-        'is_sample' => false,
     ];
 }
 $initialBudget = $budgetsByYear[$currentYear];

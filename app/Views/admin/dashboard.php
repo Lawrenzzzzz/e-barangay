@@ -81,9 +81,7 @@ $initials = static function (string $name): string {
                 <div class="hero-select-group">
                     <label for="dashboard-year" class="hero-select-label">Dashboard Year</label>
                     <select id="dashboard-year" class="form-select hero-select" aria-label="Select dashboard year">
-                        <option value="2024">2024</option>
-                        <option value="2025">2025</option>
-                        <option value="2026" selected>2026</option>
+                        <option value="<?= (int) $budget['year'] ?>" selected><?= (int) $budget['year'] ?></option>
                     </select>
                 </div>
             </div>
@@ -219,7 +217,6 @@ $initials = static function (string $name): string {
 </div>
 
 <script>window.DASHBOARD_DATA = <?= json_encode($dashboardData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
-<script>window.DASHBOARD_SAMPLE_YEARS = <?= json_encode($dashboardSampleYears ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
 <script src="<?= url('assets/admin/js/charts.js') . '?v=' . filemtime(FCPATH . 'assets/admin/js/charts.js') ?>"></script>

@@ -6,4 +6,3 @@ require_once __DIR__ . '/guard.php';
 
 $residentDemographics = official_resident_demographics();
 $residentPopulationTrend = official_resident_population_trend();
-$residentSampleYears = admin_dashboard_sample_years();

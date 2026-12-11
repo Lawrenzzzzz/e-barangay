@@ -219,7 +219,7 @@ declare(strict_types=1);
         </div>
 
         <footer class="auth-foot">
-            <span>&copy; 2026 Barangay Bucana</span>
+            <span>&copy; <?= date('Y') ?> Barangay Bucana</span>
             <span class="dot" aria-hidden="true"></span>
             <a href="#">Privacy</a>
             <span class="dot" aria-hidden="true"></span>

@@ -28,6 +28,13 @@ public function budget_sectors(): array
     ];
 }
 
+public function budget_years(): array
+{
+    $rows = db()->query('SELECT fiscal_year FROM budgets ORDER BY fiscal_year ASC')->fetchAll();
+
+    return array_map(static fn (array $row): int => (int) $row['fiscal_year'], $rows);
+}
+
 public function budget_row(int $year): ?array
 {
     $statement = db()->prepare('SELECT id, fiscal_year, total_budget, allocation_locked_at FROM budgets WHERE fiscal_year = ? LIMIT 1');

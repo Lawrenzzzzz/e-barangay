@@ -194,28 +194,7 @@ const initAdminDashboard = (root) => {
         renderRecentOfficialLogins(data.recent_official_logins || []);
     };
 
-    const yearSelect = document.getElementById("dashboard-year");
-    const sampleYears = window.DASHBOARD_SAMPLE_YEARS || {};
-    let activeSampleYear = "";
-
-    const applySelectedYear = () => {
-        const year = yearSelect ? yearSelect.value : "";
-        const sample = sampleYears[year] || sampleYears[String(Number(year))];
-        if (!sample) {
-            activeSampleYear = "";
-            return false;
-        }
-
-        activeSampleYear = year;
-        applyDashboard(sample);
-        return true;
-    };
-
     const refreshDashboard = async () => {
-        if (activeSampleYear !== "") {
-            return;
-        }
-
         try {
             const response = await fetch(endpoint, {
                 headers: { Accept: "application/json" },
@@ -235,17 +214,7 @@ const initAdminDashboard = (root) => {
         }
     };
 
-    if (!applySelectedYear()) {
-        applyDashboard(window.DASHBOARD_DATA || null);
-    }
-
-    if (yearSelect) {
-        yearSelect.addEventListener("change", () => {
-            if (!applySelectedYear()) {
-                refreshDashboard();
-            }
-        });
-    }
+    applyDashboard(window.DASHBOARD_DATA || null);
 
     const refreshInterval = window.setInterval(refreshDashboard, 5000);
 
@@ -366,31 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    const residentYearSelect = document.getElementById("residents-year");
-    const residentYearData = window.RESIDENT_YEAR_DATA || {};
-    let activeResidentYear = "";
-
-    const applyResidentYear = () => {
-        const year = residentYearSelect ? residentYearSelect.value : "";
-        const yearData = residentYearData[year] || residentYearData[String(Number(year))];
-        if (!yearData) {
-            activeResidentYear = "";
-            return false;
-        }
-
-        activeResidentYear = year;
-        applyResidentStats(yearData.residents || {});
-        if (typeof window.renderResidentTrend === "function") {
-            window.renderResidentTrend(yearData.population_trend || { labels: [], data: [] });
-        }
-        return true;
-    };
-
     const refreshResidentStats = async () => {
-        if (activeResidentYear !== "") {
-            return;
-        }
-
         try {
             const response = await fetch((window.EB_BASE || "") + "/api/residents?action=stats", {
                 headers: { Accept: "application/json" },
@@ -412,17 +357,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    if (!applyResidentYear()) {
-        refreshResidentStats();
-    }
-
-    if (residentYearSelect) {
-        residentYearSelect.addEventListener("change", () => {
-            if (!applyResidentYear()) {
-                refreshResidentStats();
-            }
-        });
-    }
+    refreshResidentStats();
 
     window.setInterval(refreshResidentStats, 15000);
 });

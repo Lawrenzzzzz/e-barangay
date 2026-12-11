@@ -73,16 +73,7 @@ foreach ($ageGroups as $label => $count) {
                 <div class="hero-select-group">
                     <label for="residents-year" class="hero-select-label">Population Year</label>
                     <select id="residents-year" class="form-select hero-select residents-year-select" aria-label="Select population year">
-                        <?php
-                        $residentYears = array_keys($residentSampleYears);
-                        sort($residentYears);
-                        if ($residentYears === []) {
-                            $residentYears = [(int) date('Y') - 2, (int) date('Y') - 1, (int) date('Y')];
-                        }
-                        ?>
-                        <?php foreach ($residentYears as $year): ?>
-                            <option value="<?= $year ?>"<?= (int) $year === (int) date('Y') ? ' selected' : '' ?>><?= $year ?></option>
-                        <?php endforeach; ?>
+                        <option value="<?= (int) date('Y') ?>" selected><?= (int) date('Y') ?></option>
                     </select>
                 </div>
             </div>
@@ -183,7 +174,6 @@ foreach ($ageGroups as $label => $count) {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
 <script>window.RESIDENT_TREND = <?= json_encode($residentPopulationTrend, JSON_UNESCAPED_SLASHES) ?>;</script>
-<script>window.RESIDENT_YEAR_DATA = <?= json_encode($residentSampleYears, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= url('assets/admin/js/charts.js') ?>"></script>
 <script>window.EB_BASE = <?= json_encode(url('')) ?>;</script>
 <script src="<?= url('assets/admin/js/main.js') ?>"></script>

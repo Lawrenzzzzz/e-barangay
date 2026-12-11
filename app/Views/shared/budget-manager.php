@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         disbursedValue.textContent = peso.format(disbursed);
         disbursedSub.textContent = `${utilization.toFixed(1)}% utilization`;
         remainingValue.textContent = peso.format(remaining);
-        addActionButtons.forEach((button) => button.classList.toggle('d-none', Number(year) !== currentYear || Boolean(yearData.is_sample)));
+        addActionButtons.forEach((button) => button.classList.toggle('d-none', Number(year) !== currentYear));
 
         renderSectorBreakdown();
         renderChart();

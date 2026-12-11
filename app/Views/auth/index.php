@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
+$landingAnnouncements = $landingAnnouncements ?? [];
+$settingsProfile = $settingsProfile ?? [];
+$landingContact = trim((string) ($settingsProfile['contact_number'] ?? ''));
+$landingEmail = trim((string) ($settingsProfile['email'] ?? ''));
 ?>
 <!doctype html>
 <html lang="en">
@@ -117,7 +121,6 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
                 <div class="container">
                     <div class="stat"><strong id="landing-total-residents"><?= number_format((int) ($landingStats['total'] ?? 0)) ?></strong><span>Residents</span></div>
                     <div class="stat"><strong id="landing-registered-voters"><?= number_format((int) ($landingStats['voters'] ?? 0)) ?></strong><span>Registered Voters</span></div>
-                    <div class="stat"><strong>24/7</strong><span>Response line</span></div>
                 </div>
             </div>
         </section>
@@ -190,27 +193,26 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
                     <p class="muted">Stay informed about programs, schedules, and activities happening in our community.</p>
                 </div>
                 <div class="ann-list">
-                    <article class="ann">
-                        <time>15 SEP</time>
-                        <div>
-                            <h3>Free medical and dental mission</h3>
-                            <p>TBA</p>
-                        </div>
-                    </article>
-                    <article class="ann">
-                        <time>18 SEP</time>
-                        <div>
-                            <h3>Community clean-up drive</h3>
-                            <p>TBA</p>
-                        </div>
-                    </article>
-                    <article class="ann">
-                        <time>22 SEP</time>
-                        <div>
-                            <h3>Senior citizen assistance registration</h3>
-                            <p>TBA</p>
-                        </div>
-                    </article>
+                    <?php if (!empty($landingAnnouncements)): ?>
+                        <?php foreach ($landingAnnouncements as $announcement): ?>
+                            <?php $announcementDate = strtotime((string) ($announcement['created_at'] ?? '')) ?: time(); ?>
+                            <article class="ann">
+                                <time><?= strtoupper(date('d M', $announcementDate)) ?></time>
+                                <div>
+                                    <h3><?= htmlspecialchars((string) ($announcement['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h3>
+                                    <p><?= htmlspecialchars((string) ($announcement['content'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <article class="ann">
+                            <time><?= strtoupper(date('d M')) ?></time>
+                            <div>
+                                <h3>No announcements yet</h3>
+                                <p>Check back soon for community updates from the barangay office.</p>
+                            </div>
+                        </article>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
@@ -221,9 +223,6 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
                     <p class="kicker">Our commitment</p>
                     <h2 class="title">A barangay that listens and acts.</h2>
                     <p class="muted">We work alongside residents to build a safer, healthier, and more inclusive community. Transparent service and responsive local leadership guide every program we deliver.</p>
-                    <div class="nums">
-                        <div><strong>12</strong><p>Active community programs</p></div>
-                    </div>
                 </div>
                 <div class="quote">
                     <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
@@ -239,6 +238,7 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 
         <section id="contact" class="contact" data-reveal>
             <div class="container">
+                <?php if ($landingContact !== '' || $landingEmail !== ''): ?>
                 <div class="ct">
                     <span>
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
@@ -246,18 +246,9 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
                         </svg>
                     </span>
-                    <div><small>Barangay office</small><b>09XX XXX XXXX</b></div>
+                    <div><small>Barangay office</small><b><?= htmlspecialchars($landingContact !== '' ? $landingContact : $landingEmail, ENT_QUOTES, 'UTF-8') ?></b></div>
                 </div>
-                <div class="ct">
-                    <span>
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M7 18v-6a5 5 0 1 1 10 0v6"/>
-                            <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/>
-                            <path d="M21 12h1M2 12h1M12 2v1M4.93 4.93l.7.7M19.07 4.93l-.7.7"/>
-                        </svg>
-                    </span>
-                    <div><small>Emergency response</small><b>09XX XXX XXXX</b></div>
-                </div>
+                <?php endif; ?>
                 <div class="ct">
                     <span>
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
@@ -274,7 +265,7 @@ $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 
     <footer class="site-footer">
         <div class="container">
-            <p> 2026 Barangay Bucana. Serbisyo para sa lahat.</p>
+            <p> <?= date('Y') ?> Barangay Bucana. Serbisyo para sa lahat.</p>
             <p>Privacy | Accessibility | Citizens| Charter</p>
         </div>
     </footer>
