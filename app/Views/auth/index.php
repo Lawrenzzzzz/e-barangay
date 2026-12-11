@@ -121,6 +121,7 @@ $landingEmail = trim((string) ($settingsProfile['email'] ?? ''));
                 <div class="container">
                     <div class="stat"><strong id="landing-total-residents"><?= number_format((int) ($landingStats['total'] ?? 0)) ?></strong><span>Residents</span></div>
                     <div class="stat"><strong id="landing-registered-voters"><?= number_format((int) ($landingStats['voters'] ?? 0)) ?></strong><span>Registered Voters</span></div>
+                    <div class="stat"><strong>24/7</strong><span>Response line</span></div>
                 </div>
             </div>
         </section>
