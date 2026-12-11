@@ -12,7 +12,7 @@ abstract class LegacyController extends BaseController
     {
         parent::initController($request, $response, $logger);
 
-        require_once APPPATH . 'Libraries/Legacy/backend/bootstrap.php';
+        require_once APPPATH . 'Libraries/page-data/bootstrap.php';
     }
 
     protected function renderPage(string $view, ?string $legacyController = null): string

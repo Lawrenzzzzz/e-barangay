@@ -228,10 +228,10 @@ ebarangaysystem/
 | :-- | :-- |
 | `app/Config/Routes.php` | Route definitions for pages, portal guards, and API dispatch |
 | `app/Controllers/` | CI4 controllers that guard access and render views |
-| `app/Libraries/Legacy/backend/api/` | Custom JSON API endpoints |
-| `app/Libraries/Legacy/backend/lib/` | Legacy domain/database/business logic |
-| `app/Libraries/Legacy/backend/controllers/` | Legacy page controllers invoked by CI4 controllers |
-| `app/Libraries/Legacy/backend/storage/` | Application logs and storage files |
+| `app/Libraries/page-data/api/` | Custom JSON API endpoints |
+| `app/Libraries/page-data/lib/` | Legacy domain/database/business logic |
+| `app/Libraries/page-data/controllers/` | Legacy page controllers invoked by CI4 controllers |
+| `app/Libraries/page-data/storage/` | Application logs and storage files |
 | `app/Views/auth/` | Public landing, login, signup, and reset-password views |
 | `app/Views/resident/` | Resident portal views |
 | `app/Views/official/` | Official portal views |
@@ -250,7 +250,7 @@ ebarangaysystem/
 
 | Area | Note |
 | :-- | :-- |
-| `app/Libraries/Legacy/backend/` | Current domain logic still lives here; new architecture documents describe a target service layer that is not implemented. |
+| `app/Libraries/page-data/` | Current domain logic still lives here; new architecture documents describe a target service layer that is not implemented. |
 | `app/Views/shared/project-manager.php` and `budget-manager.php` | Shared by admin/official pages; changes affect both portals. |
 | `public/assets/` by portal | Styling and scripts are duplicated by role; no shared build pipeline exists. |
 | `build/`, `builds/`, `writable/`, `vendor/` | Generated, framework, or runtime directories; excluded from the documented application tree. |

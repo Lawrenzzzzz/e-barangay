@@ -49,7 +49,7 @@ The PRD defines **what** the product must do. This TRD defines **how** the syste
 | Authentication | PHP sessions with server-side role/permission checks |
 | Authorization | Role groups and two fine-grained permissions: `projects.manage`, `budget.manage` |
 | Routing | CI4 route collection in `app/Config/Routes.php` |
-| API style | Custom JSON endpoints under `app/Libraries/Legacy/backend/api/` |
+| API style | Custom JSON endpoints under `app/Libraries/page-data/api/` |
 | Templating | CI4 PHP views |
 | Frontend | Server-rendered pages with vanilla JavaScript and CSS |
 | Mail | PHPMailer over SMTP STARTTLS |
@@ -134,7 +134,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 1. Web server routes request to `public/index.php`.
 2. CI4 bootstraps paths, config, autoloading, filters, and routing.
 3. A route in `app/Config/Routes.php` dispatches to a CI4 controller.
-4. Controllers extending `LegacyController` load `app/Libraries/Legacy/backend/bootstrap.php`.
+4. Controllers extending `LegacyController` load `app/Libraries/page-data/bootstrap.php`.
 5. The legacy bootstrap defines constants, configures session/error handling, loads Composer autoload, and requires legacy libraries.
 6. The controller checks authentication/authorization and prepares view data.
 7. `renderPage()` optionally loads a legacy page controller and renders a CI4 view.
@@ -143,7 +143,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 
 1. `api/(:any)` dispatches to `ApiController::handle($endpoint)`.
 2. Endpoint name is lowercased and validated against `/^[a-z0-9-]+$/`.
-3. The matching file in `app/Libraries/Legacy/backend/api/` is required.
+3. The matching file in `app/Libraries/page-data/api/` is required.
 4. The endpoint validates method, CSRF, authentication, permissions, and input.
 5. The endpoint returns JSON and terminates with `exit`.
 6. `ApiController::handle()` returns an empty string to CI4.
@@ -155,13 +155,13 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 | Front controller | `public/index.php` | Bootstrap CI4 and enforce minimum PHP version |
 | Routes | `app/Config/Routes.php` | Map URLs to controllers and custom 404 |
 | CI4 controllers | `app/Controllers/` | Page dispatch, auth guards, view rendering, API dispatch |
-| Legacy bridge | `app/Libraries/Legacy/backend/bootstrap.php` | Constants, session setup, logging setup, library loading |
-| Legacy libraries | `app/Libraries/Legacy/backend/lib/` | Domain logic, database queries, permissions, mail, reports |
-| API endpoints | `app/Libraries/Legacy/backend/api/` | JSON request handling and response shaping |
+| Legacy bridge | `app/Libraries/page-data/bootstrap.php` | Constants, session setup, logging setup, library loading |
+| Legacy libraries | `app/Libraries/page-data/lib/` | Domain logic, database queries, permissions, mail, reports |
+| API endpoints | `app/Libraries/page-data/api/` | JSON request handling and response shaping |
 | Views | `app/Views/` | Server-rendered HTML by portal |
 | Assets | `public/assets/` | CSS and JavaScript by portal |
 | Database scripts | `database/migrations/` | Raw SQL migrations/repairs |
-| Logs | `app/Libraries/Legacy/backend/storage/logs/` | Application, mail, and PHP error logs |
+| Logs | `app/Libraries/page-data/storage/logs/` | Application, mail, and PHP error logs |
 
 ### 5.3 Architectural constraints
 
@@ -202,7 +202,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 | ID | Requirement |
 | :-- | :-- |
 | TR-API-01 | All API calls MUST be handled through the single CI4 route `api/(:any)`. |
-| TR-API-02 | Endpoint names MUST match an existing PHP file in `app/Libraries/Legacy/backend/api/`. |
+| TR-API-02 | Endpoint names MUST match an existing PHP file in `app/Libraries/page-data/api/`. |
 | TR-API-03 | Unknown endpoints MUST return HTTP 404 JSON. |
 | TR-API-04 | Mutating endpoints MUST require `POST` via `ensure_post()`. Read-only endpoints such as `session.php` may allow GET. |
 | TR-API-05 | JSON request bodies MUST be parsed with `json_input()`. |
@@ -561,7 +561,7 @@ Error response:
 
 | ID | Requirement |
 | :-- | :-- |
-| TR-OPS-01 | Application logs MUST be written to `app/Libraries/Legacy/backend/storage/logs/app.log`. |
+| TR-OPS-01 | Application logs MUST be written to `app/Libraries/page-data/storage/logs/app.log`. |
 | TR-OPS-02 | Mail logs MUST be written to `storage/logs/mail.log`. |
 | TR-OPS-03 | PHP errors MUST be written to `storage/logs/php-error.log` in production. |
 | TR-OPS-04 | Log lines MUST include timestamp, client IP, and message. |
@@ -723,23 +723,23 @@ A technical requirement is complete when:
 - `app/Config/Filters.php`
 - `app/Controllers/LegacyController.php`
 - `app/Controllers/ApiController.php`
-- `app/Libraries/Legacy/backend/bootstrap.php`
-- `app/Libraries/Legacy/backend/lib/helpers.php`
-- `app/Libraries/Legacy/backend/lib/db.php`
-- `app/Libraries/Legacy/backend/lib/mailer.php`
-- `app/Libraries/Legacy/backend/lib/auth.php`
-- `app/Libraries/Legacy/backend/lib/permissions.php`
-- `app/Libraries/Legacy/backend/lib/documents.php`
-- `app/Libraries/Legacy/backend/lib/payments.php`
-- `app/Libraries/Legacy/backend/lib/blotter.php`
-- `app/Libraries/Legacy/backend/lib/announcements.php`
-- `app/Libraries/Legacy/backend/lib/projects.php`
-- `app/Libraries/Legacy/backend/lib/budgets.php`
-- `app/Libraries/Legacy/backend/lib/reports.php`
-- `app/Libraries/Legacy/backend/lib/settings.php`
-- `app/Libraries/Legacy/backend/lib/attendance.php`
-- `app/Libraries/Legacy/backend/lib/dashboard.php`
-- `app/Libraries/Legacy/backend/api/`
+- `app/Libraries/page-data/bootstrap.php`
+- `app/Libraries/page-data/lib/helpers.php`
+- `app/Libraries/page-data/lib/db.php`
+- `app/Libraries/page-data/lib/mailer.php`
+- `app/Libraries/page-data/lib/auth.php`
+- `app/Libraries/page-data/lib/permissions.php`
+- `app/Libraries/page-data/lib/documents.php`
+- `app/Libraries/page-data/lib/payments.php`
+- `app/Libraries/page-data/lib/blotter.php`
+- `app/Libraries/page-data/lib/announcements.php`
+- `app/Libraries/page-data/lib/projects.php`
+- `app/Libraries/page-data/lib/budgets.php`
+- `app/Libraries/page-data/lib/reports.php`
+- `app/Libraries/page-data/lib/settings.php`
+- `app/Libraries/page-data/lib/attendance.php`
+- `app/Libraries/page-data/lib/dashboard.php`
+- `app/Libraries/page-data/api/`
 - `app/Views/`
 - `public/assets/`
 - `database/migrations/`

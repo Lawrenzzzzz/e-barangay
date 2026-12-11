@@ -476,7 +476,7 @@ The repository contains `docs/e-Barangay System Backend Architecture & Database 
 | Architecture document | Current implementation |
 | :-- | :-- |
 | PHP 8.3, FastRoute, DI container, JWT, REST API v1 | PHP 8.2+, CodeIgniter 4.7 routes, session auth, custom JSON API |
-| Service/Repository/Resource/Policy layers | Procedural libraries under `app/Libraries/Legacy/backend/lib/` and thin CI4 controllers |
+| Service/Repository/Resource/Policy layers | Procedural libraries under `app/Libraries/page-data/lib/` and thin CI4 controllers |
 | Multi-barangay tenancy with `barangay_id` | Single-barangay implementation |
 | dompdf, endroid/qr-code, league/csv, Monolog, UUID | jsPDF, QRCode.js, html5-qrcode, basic logging, no CSV/UUID library |
 | In-app notifications and immutable audit ledger | Email flows only; no notification/audit ledger implemented |
@@ -511,20 +511,20 @@ A requirement is considered complete when:
 - `app/Controllers/AdminController.php`
 - `app/Controllers/AttendanceController.php`
 - `app/Controllers/ApiController.php`
-- `app/Libraries/Legacy/backend/lib/auth.php`
-- `app/Libraries/Legacy/backend/lib/permissions.php`
-- `app/Libraries/Legacy/backend/lib/documents.php`
-- `app/Libraries/Legacy/backend/lib/payments.php`
-- `app/Libraries/Legacy/backend/lib/blotter.php`
-- `app/Libraries/Legacy/backend/lib/announcements.php`
-- `app/Libraries/Legacy/backend/lib/projects.php`
-- `app/Libraries/Legacy/backend/lib/budgets.php`
-- `app/Libraries/Legacy/backend/lib/reports.php`
-- `app/Libraries/Legacy/backend/lib/settings.php`
-- `app/Libraries/Legacy/backend/lib/attendance.php`
-- `app/Libraries/Legacy/backend/lib/dashboard.php`
-- `app/Libraries/Legacy/backend/lib/mailer.php`
-- `app/Libraries/Legacy/backend/api/`
+- `app/Libraries/page-data/lib/auth.php`
+- `app/Libraries/page-data/lib/permissions.php`
+- `app/Libraries/page-data/lib/documents.php`
+- `app/Libraries/page-data/lib/payments.php`
+- `app/Libraries/page-data/lib/blotter.php`
+- `app/Libraries/page-data/lib/announcements.php`
+- `app/Libraries/page-data/lib/projects.php`
+- `app/Libraries/page-data/lib/budgets.php`
+- `app/Libraries/page-data/lib/reports.php`
+- `app/Libraries/page-data/lib/settings.php`
+- `app/Libraries/page-data/lib/attendance.php`
+- `app/Libraries/page-data/lib/dashboard.php`
+- `app/Libraries/page-data/lib/mailer.php`
+- `app/Libraries/page-data/api/`
 - `app/Views/auth/`
 - `app/Views/resident/`
 - `app/Views/official/`

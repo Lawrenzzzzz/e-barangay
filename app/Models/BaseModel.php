@@ -19,7 +19,7 @@ abstract class BaseModel
     protected function pdo(): \PDO
     {
         if (! function_exists('db')) {
-            require_once APPPATH . 'Libraries/Legacy/backend/lib/db.php';
+            require_once APPPATH . 'Libraries/page-data/lib/db.php';
         }
 
         return \db();
