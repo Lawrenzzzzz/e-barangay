@@ -25,7 +25,11 @@ try {
             json_error('Unknown action.', 400);
         }
 
-        json_response(['ok' => true, 'resident_code' => next_resident_code_preview()]);
+        json_response([
+            'ok' => true,
+            'resident_code' => next_resident_code_preview(),
+            'household_number' => next_household_number(),
+        ]);
     }
 
     if ($method === 'POST') {

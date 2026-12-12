@@ -17,6 +17,8 @@ use PHPMailer\PHPMailer\SMTP as SMTPClient;
 
 class ResidentModel extends BaseModel
 {
+private static ?bool $residentTypeColumnExists = null;
+
 public function resident_initial(string $name, string $fallback = 'R'): string
 {
     $parts = preg_split('/\s+/', trim($name)) ?: [];
@@ -324,6 +326,41 @@ public function next_resident_code_preview(): string
     return resident_code_for_user(max(1, $nextId));
 }
 
+public function next_household_number(): string
+{
+    $max = 0;
+    $statement = db()->query("SELECT household_number FROM residents WHERE household_number LIKE 'HH-%'");
+    foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $value) {
+        $suffix = substr((string) $value, 3);
+        if ($suffix !== '' && ctype_digit($suffix)) {
+            $max = max($max, (int) $suffix);
+        }
+    }
+
+    return 'HH-' . str_pad((string) ($max + 1), 5, '0', STR_PAD_LEFT);
+}
+
+private function resident_type_column_exists(): bool
+{
+    if (self::$residentTypeColumnExists !== null) {
+        return self::$residentTypeColumnExists;
+    }
+
+    try {
+        $statement = db()->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'residents'
+               AND COLUMN_NAME = 'resident_type'"
+        );
+        self::$residentTypeColumnExists = (int) $statement->fetchColumn() > 0;
+    } catch (Throwable $exception) {
+        self::$residentTypeColumnExists = false;
+    }
+
+    return self::$residentTypeColumnExists;
+}
+
 public function create_official_resident(array $input): array
 {
     $firstName = trim((string) ($input['first_name'] ?? ''));
@@ -336,7 +373,7 @@ public function create_official_resident(array $input): array
     $email = strtolower(trim((string) ($input['email'] ?? '')));
     $phoneRaw = trim((string) ($input['phone'] ?? ''));
     $phone = $phoneRaw === '' ? null : normalize_phone($phoneRaw);
-    $householdNumber = trim((string) ($input['household_number'] ?? ''));
+    $residentType = strtolower(trim((string) ($input['resident_type'] ?? '')));
     $addressLine = trim((string) ($input['address_line'] ?? ''));
 
     $namePattern = "/^[\p{L}\s.'-]+$/u";
@@ -382,8 +419,8 @@ public function create_official_resident(array $input): array
     if (strlen($addressLine) < 5 || strlen($addressLine) > 255) {
         return ['ok' => false, 'status' => 422, 'error' => 'Enter the complete address.'];
     }
-    if (strlen($householdNumber) > 40) {
-        return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
+    if (!in_array($residentType, ['parent', 'child'], true)) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Select whether the resident is a parent or child.'];
     }
 
     $fullName = $firstName;
@@ -420,6 +457,8 @@ public function create_official_resident(array $input): array
         }
         $residentCode = resident_code_for_user($userId);
 
+        $householdValue = $residentType === 'parent' ? $this->next_household_number() : null;
+
         $insertResident = $pdo->prepare(
             "INSERT INTO residents
                 (user_id, resident_code, full_name, first_name, middle_name, last_name, suffix,
@@ -434,12 +473,17 @@ public function create_official_resident(array $input): array
             $middleName !== '' ? $middleName : null,
             $lastName,
             $suffix !== '' ? $suffix : null,
-            $householdNumber !== '' ? $householdNumber : null,
+            $householdValue,
             $addressLine,
             $birthDate,
             $sex,
             $civilStatus,
         ]);
+
+        if ($this->resident_type_column_exists()) {
+            $insertType = $pdo->prepare("UPDATE residents SET resident_type = ? WHERE user_id = ? LIMIT 1");
+            $insertType->execute([$residentType, $userId]);
+        }
 
         $pdo->commit();
 

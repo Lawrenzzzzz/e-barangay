@@ -69,6 +69,11 @@ function next_resident_code_preview(): string
     return (new \App\Models\ResidentModel())->next_resident_code_preview(...func_get_args());
 }
 
+function next_household_number(): string
+{
+    return (new \App\Models\ResidentModel())->next_household_number(...func_get_args());
+}
+
 function create_official_resident(array $input): array
 {
     return (new \App\Models\ResidentModel())->create_official_resident(...func_get_args());
