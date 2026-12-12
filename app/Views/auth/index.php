@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 $landingStats = $landingStats ?? ['total' => 0, 'voters' => 0];
 $landingAnnouncements = $landingAnnouncements ?? [];
-$settingsProfile = $settingsProfile ?? [];
-$landingContact = trim((string) ($settingsProfile['contact_number'] ?? ''));
-$landingEmail = trim((string) ($settingsProfile['email'] ?? ''));
 ?>
 <!doctype html>
 <html lang="en">
@@ -239,7 +236,6 @@ $landingEmail = trim((string) ($settingsProfile['email'] ?? ''));
 
         <section id="contact" class="contact" data-reveal>
             <div class="container">
-                <?php if ($landingContact !== '' || $landingEmail !== ''): ?>
                 <div class="ct">
                     <span>
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
@@ -247,9 +243,18 @@ $landingEmail = trim((string) ($settingsProfile['email'] ?? ''));
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
                         </svg>
                     </span>
-                    <div><small>Barangay office</small><b><?= htmlspecialchars($landingContact !== '' ? $landingContact : $landingEmail, ENT_QUOTES, 'UTF-8') ?></b></div>
+                    <div><small>Barangay office</small><b>09XX XXX XXXX</b></div>
                 </div>
-                <?php endif; ?>
+                <div class="ct">
+                    <span>
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 18v-6a5 5 0 1 1 10 0v6"/>
+                            <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/>
+                            <path d="M21 12h1M2 12h1M12 2v1M4.93 4.93l.7.7M19.07 4.93l-.7.7"/>
+                        </svg>
+                    </span>
+                    <div><small>Emergency response</small><b>09XX XXX XXXX</b></div>
+                </div>
                 <div class="ct">
                     <span>
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
