@@ -303,10 +303,10 @@
       householdPreview = householdInput ? householdInput.value : "";
     const syncResidentType = () => {
       if (!residentTypeInput || !householdWrap || !householdInput) return;
-      const isParent = residentTypeInput.value === "parent";
-      householdWrap.classList.toggle("hidden", !isParent);
-      householdInput.disabled = !isParent;
-      householdInput.value = isParent ? householdPreview : "";
+      const isChild = residentTypeInput.value === "child";
+      householdWrap.classList.toggle("hidden", isChild);
+      householdInput.disabled = isChild;
+      householdInput.value = isChild ? "" : householdPreview;
     };
     if (residentTypeInput) {
       residentTypeInput.addEventListener("change", syncResidentType);

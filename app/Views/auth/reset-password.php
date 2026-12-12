@@ -43,6 +43,6 @@ declare(strict_types=1);
 </main>
 <div id="toasts" aria-live="polite"></div>
     <script>window.EB_BASE = <?= json_encode(url('')) ?>;</script>
-    <script src="<?= url('assets/auth/app.js') ?>"></script>
+    <script src="<?= url('assets/auth/app.js') . '?v=' . filemtime(FCPATH . 'assets/auth/app.js') ?>"></script>
 </body>
 </html>

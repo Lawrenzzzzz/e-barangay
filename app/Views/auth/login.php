@@ -142,7 +142,6 @@ declare(strict_types=1);
                     </div>
 
                     <div class="stack" data-modes="signup">
-                        <label class="field"><span class="label">Complete address</span><input class="input" name="address" placeholder="House no., street, purok" autocomplete="street-address"></label>
                         <label class="field"><span class="label">Resident type</span>
                             <select class="input" name="residentType" required>
                                 <option value="">Select</option>
@@ -150,7 +149,8 @@ declare(strict_types=1);
                                 <option value="child">Child</option>
                             </select>
                         </label>
-                        <label class="field hidden" id="signup-household-wrap"><span class="label">Household number</span><input class="input" name="householdNumber" value="<?= htmlspecialchars((string) ($signupHouseholdPreview ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly></label>
+                        <label class="field"><span class="label">Complete address</span><input class="input" name="address" placeholder="House no., street, purok" autocomplete="street-address"></label>
+                        <label class="field" id="signup-household-wrap"><span class="label">Household number</span><input class="input" name="householdNumber" placeholder="Auto-generated" value="<?= htmlspecialchars((string) ($signupHouseholdPreview ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly></label>
                     </div>
 
                     <div class="field" data-modes="signin signup">
@@ -244,6 +244,6 @@ declare(strict_types=1);
 </main>
 <div id="toasts" aria-live="polite"></div>
     <script>window.EB_BASE = <?= json_encode(url('')) ?>;</script>
-    <script src="<?= url('assets/auth/app.js') ?>"></script>
+    <script src="<?= url('assets/auth/app.js') . '?v=' . filemtime(FCPATH . 'assets/auth/app.js') ?>"></script>
 </body>
 </html>
