@@ -260,7 +260,6 @@
                 '<option value=""' + selected(sex, '') + '>Select</option>' +
                 '<option value="male"' + selected(sex, 'male') + '>Male</option>' +
                 '<option value="female"' + selected(sex, 'female') + '>Female</option>' +
-                '<option value="other"' + selected(sex, 'other') + '>Other</option>' +
               '</select></label>' +
               '<label class="field wide select-field"><span>Civil status</span><select name="civil_status" required>' +
                 '<option value=""' + selected(civilStatus, '') + '>Select</option>' +

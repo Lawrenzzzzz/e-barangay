@@ -642,7 +642,7 @@ public function save_resident_profile(int $userId, array $input): array
         return ['ok' => false, 'status' => 422, 'error' => 'Enter a valid birth date.'];
     }
 
-    if (!in_array($sex, ['male', 'female', 'other'], true)) {
+    if (!in_array($sex, ['male', 'female'], true)) {
         return ['ok' => false, 'status' => 422, 'error' => 'Select your sex.'];
     }
     if (!in_array($civilStatus, ['single', 'married', 'widowed', 'separated', 'annulled'], true)) {
