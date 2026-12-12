@@ -9,7 +9,7 @@ declare(strict_types=1);
   <title>Barangay Bucana | Resident Portal</title>
   <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
   <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
-  <link rel="stylesheet" href="<?= url('assets/resident/style.css') ?>?v=2">
+  <link rel="stylesheet" href="<?= url('assets/resident/style.css') ?>?v=3">
 </head>
 <body>
 <div class="shell">
