@@ -74,6 +74,11 @@ function next_household_number(): string
     return (new \App\Models\ResidentModel())->next_household_number(...func_get_args());
 }
 
+function household_parent(string $householdNumber): ?array
+{
+    return (new \App\Models\ResidentModel())->household_parent(...func_get_args());
+}
+
 function create_official_resident(array $input): array
 {
     return (new \App\Models\ResidentModel())->create_official_resident(...func_get_args());

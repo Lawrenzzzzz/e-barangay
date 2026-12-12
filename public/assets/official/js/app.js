@@ -31,9 +31,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (searchBox && searchInput && residentsTable) {
     const tbody = residentsTable.querySelector("tbody");
-    const rows = Array.from(tbody.querySelectorAll("tr[data-search]"));
+    const rows = Array.from(tbody.querySelectorAll("tr[data-resident-row]"));
     const emptyRow = tbody.querySelector("tr[data-resident-empty]");
     const emptyCell = emptyRow ? emptyRow.querySelector("td") : null;
+    const panelRows = Array.from(tbody.querySelectorAll("tr[data-household-panel]"));
+    const panels = new Map(panelRows.map((row) => [row.dataset.householdPanel, row]));
+    const groups = new Map();
+
+    rows.forEach((row) => {
+      const key = row.dataset.householdKey;
+      if (!key) return;
+      const panelRow = panels.get(key);
+      const collapse = panelRow ? panelRow.querySelector(".household-members-collapse") : null;
+      if (!collapse) return;
+      groups.set(key, {
+        row,
+        collapse,
+        members: Array.from(collapse.querySelectorAll("[data-member-search]")),
+        open: false,
+      });
+    });
+
+    const setGroupOpen = (group, open) => {
+      if (!group) return;
+      group.open = open;
+      group.row.classList.toggle("is-open", open);
+      group.row.setAttribute("aria-expanded", open ? "true" : "false");
+      const toggle = group.row.querySelector(".household-toggle");
+      if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      group.collapse.style.maxHeight = open ? group.collapse.scrollHeight + "px" : "0px";
+    };
+
+    const toggleGroupRow = (row) => {
+      const key = row.dataset.householdKey;
+      if (!key) return;
+      const group = groups.get(key);
+      if (group) setGroupOpen(group, !group.open);
+    };
+
+    rows.forEach((row) => {
+      if (!row.dataset.householdKey) return;
+      row.setAttribute("tabindex", "0");
+      row.setAttribute("role", "button");
+      row.addEventListener("click", (event) => {
+        if (event.target.closest("button:not(.household-toggle), a, form, input, select, textarea, label")) {
+          return;
+        }
+        toggleGroupRow(row);
+      });
+      row.addEventListener("keydown", (event) => {
+        if (event.target !== row) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleGroupRow(row);
+        }
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      groups.forEach((group) => {
+        if (group.open) group.collapse.style.maxHeight = group.collapse.scrollHeight + "px";
+      });
+    });
 
     const applyFilter = () => {
       const term = searchInput.value.trim().toLowerCase();
@@ -42,6 +101,24 @@ document.addEventListener("DOMContentLoaded", () => {
       rows.forEach((row) => {
         const matches = term === "" || (row.dataset.search || "").includes(term);
         row.style.display = matches ? "" : "none";
+
+        const key = row.dataset.householdKey;
+        const group = key ? groups.get(key) : null;
+        if (group) {
+          let memberMatch = term === "";
+          group.members.forEach((member) => {
+            const memberMatches = term === "" || (member.dataset.memberSearch || "").includes(term);
+            member.style.display = memberMatches ? "" : "none";
+            if (memberMatches) memberMatch = true;
+          });
+
+          if (term === "" || !matches || !memberMatch) {
+            setGroupOpen(group, false);
+          } else {
+            setGroupOpen(group, true);
+          }
+        }
+
         if (matches) {
           visibleCount += 1;
         }
@@ -85,7 +162,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const errorEl = document.getElementById("add-resident-error");
     const successEl = document.getElementById("add-resident-success");
     const submitBtn = document.getElementById("add-resident-submit");
+    const householdInput = addForm.elements.household_number;
+    const addressInput = addForm.elements.address_line;
+    const householdStatusEl = document.getElementById("ar-household-status");
+    const parentCardEl = document.getElementById("ar-household-parent");
+    const parentNameEl = document.getElementById("ar-household-parent-name");
+    const parentAddressEl = document.getElementById("ar-household-parent-address");
+    const parentCountEl = document.getElementById("ar-household-parent-count");
     let submittingResident = false;
+    let currentParent = null;
+    let currentParentHousehold = "";
+    let addressAutoFilled = false;
+    let householdLookupToken = 0;
+    let householdLookupTimer = null;
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     const csrf = csrfMeta ? csrfMeta.getAttribute("content") || "" : "";
     const parseBirthDate = (value) => {
@@ -135,6 +224,133 @@ document.addEventListener("DOMContentLoaded", () => {
       errorEl.classList.remove("d-none");
     };
 
+    const clearAutoAddress = () => {
+      if (!addressAutoFilled) return;
+      addressInput.value = "";
+      addressInput.readOnly = false;
+      addressAutoFilled = false;
+    };
+
+    const resetHouseholdLookup = () => {
+      householdLookupToken += 1;
+      clearTimeout(householdLookupTimer);
+      currentParent = null;
+      currentParentHousehold = "";
+      clearAutoAddress();
+      if (parentCardEl) parentCardEl.classList.add("d-none");
+      if (parentNameEl) parentNameEl.textContent = "";
+      if (parentAddressEl) parentAddressEl.textContent = "";
+      if (parentCountEl) {
+        parentCountEl.textContent = "";
+        parentCountEl.classList.add("d-none");
+      }
+      if (householdStatusEl) {
+        householdStatusEl.textContent = "Enter the parent's household number to load the parent and address.";
+      }
+    };
+
+    async function lookupHousehold() {
+      const householdNumber = householdInput.value.trim();
+      const token = ++householdLookupToken;
+
+      if (householdNumber === "") {
+        currentParent = null;
+        currentParentHousehold = "";
+        clearAutoAddress();
+        if (parentCardEl) parentCardEl.classList.add("d-none");
+        if (householdStatusEl) {
+          householdStatusEl.textContent = "Enter the parent's household number to load the parent and address.";
+        }
+        return null;
+      }
+
+      if (householdStatusEl) householdStatusEl.textContent = "Looking up household\u2026";
+      if (parentCardEl) parentCardEl.classList.add("d-none");
+
+      try {
+        const response = await fetch(
+          (window.EB_BASE || "") +
+            "/api/residents?action=household&household_number=" +
+            encodeURIComponent(householdNumber),
+          { headers: { Accept: "application/json" }, credentials: "same-origin" },
+        );
+        const data = await response.json().catch(() => null);
+        if (token !== householdLookupToken) return currentParent;
+
+        if (!response.ok || !data || data.ok !== true) {
+          currentParent = null;
+          currentParentHousehold = "";
+          clearAutoAddress();
+          if (householdStatusEl) {
+            householdStatusEl.textContent =
+              (data && data.error) || "Unable to look up this household. Please try again.";
+          }
+          return null;
+        }
+
+        const parent = data.parent;
+        if (!parent) {
+          currentParent = null;
+          currentParentHousehold = "";
+          clearAutoAddress();
+          if (parentCardEl) parentCardEl.classList.add("d-none");
+          if (householdStatusEl) {
+            householdStatusEl.textContent =
+              "No parent found for household number " + householdNumber + ".";
+          }
+          return null;
+        }
+
+        currentParent = parent;
+        currentParentHousehold = householdNumber;
+        if (parentNameEl) parentNameEl.textContent = parent.full_name || "Parent";
+        if (parentAddressEl) parentAddressEl.textContent = parent.address_line || "";
+        if (parentCountEl) {
+          const count = Number(parent.member_count || 1);
+          parentCountEl.textContent = count + (count === 1 ? " resident" : " residents");
+          parentCountEl.classList.remove("d-none");
+        }
+        if (parentCardEl) parentCardEl.classList.remove("d-none");
+        if (householdStatusEl) {
+          householdStatusEl.textContent = "Parent found. The address was filled from this household.";
+        }
+
+        const address = String(parent.address_line || "").trim();
+        if (address !== "") {
+          addressInput.value = address;
+          addressInput.readOnly = true;
+          addressAutoFilled = true;
+        } else {
+          addressInput.readOnly = false;
+          addressAutoFilled = false;
+        }
+
+        return parent;
+      } catch (error) {
+        if (token !== householdLookupToken) return currentParent;
+        currentParent = null;
+        currentParentHousehold = "";
+        clearAutoAddress();
+        if (householdStatusEl) {
+          householdStatusEl.textContent = "Unable to look up this household. Please try again.";
+        }
+        return null;
+      }
+    }
+
+    householdInput.addEventListener("input", () => {
+      clearTimeout(householdLookupTimer);
+      if (householdInput.value.trim() === "") {
+        lookupHousehold();
+        return;
+      }
+      householdLookupTimer = setTimeout(lookupHousehold, 350);
+    });
+    householdInput.addEventListener("blur", () => {
+      clearTimeout(householdLookupTimer);
+      lookupHousehold();
+    });
+
     async function loadNextCode() {
       codeEl.textContent = "Loading\u2026";
       try {
@@ -155,6 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openModal() {
       clearAlerts();
       addForm.reset();
+      resetHouseholdLookup();
       addResidentModal.style.display = "block";
       addResidentModal.classList.add("show");
       addResidentModal.removeAttribute("aria-hidden");
@@ -167,8 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.appendChild(backdrop);
       }
       loadNextCode();
-      const first = addForm.querySelector('input[name="first_name"]');
-      if (first) first.focus();
+      if (householdInput) householdInput.focus();
     }
 
     function closeModal() {
@@ -184,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       addForm.reset();
       clearAlerts();
+      resetHouseholdLookup();
       codeEl.textContent = "Loading\u2026";
     }
 
@@ -220,6 +437,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       clearAlerts();
 
+      const householdNumber = householdInput.value.trim();
+      if (householdNumber !== "") {
+        if (!currentParent || currentParentHousehold !== householdNumber) {
+          const parent = await lookupHousehold();
+          if (!parent) {
+            showError(
+              "No parent found for household number " +
+                householdNumber +
+                ". Enter a valid household number or leave it blank.",
+            );
+            return;
+          }
+        }
+      }
+
       const payload = {
         first_name: addForm.first_name.value.trim(),
         middle_name: addForm.middle_name.value.trim(),
@@ -230,7 +462,7 @@ document.addEventListener("DOMContentLoaded", () => {
         civil_status: addForm.civil_status.value,
         email: addForm.email.value.trim(),
         phone: addForm.phone.value.trim(),
-        household_number: addForm.household_number.value.trim(),
+        household_number: householdNumber,
         address_line: addForm.address_line.value.trim(),
       };
 
@@ -246,8 +478,8 @@ document.addEventListener("DOMContentLoaded", () => {
         showError("Select the resident's sex and civil status.");
         return;
       }
-      if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-        showError("Enter a valid email address.");
+      if (payload.email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        showError("Enter a valid email address, or leave it blank.");
         return;
       }
       if (payload.address_line.length < 5) {

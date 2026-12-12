@@ -21,6 +21,19 @@ try {
             json_response(['ok' => true, 'stats' => official_resident_demographics()]);
         }
 
+        if ($action === 'household') {
+            $householdNumber = trim((string) ($_GET['household_number'] ?? ''));
+            if ($householdNumber === '') {
+                json_error('Enter a household number.', 422);
+            }
+
+            json_response([
+                'ok' => true,
+                'household_number' => $householdNumber,
+                'parent' => household_parent($householdNumber),
+            ]);
+        }
+
         if ($action !== 'next-code') {
             json_error('Unknown action.', 400);
         }

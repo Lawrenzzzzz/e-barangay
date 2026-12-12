@@ -33,17 +33,25 @@ public function resident_initial(string $name, string $fallback = 'R'): string
 
 public function official_resident_details(array $row): array
 {
+    $email = (string) ($row['email'] ?? '');
+    if (preg_match('/^member-[a-f0-9]{24}@ebarangay\.local$/', $email) === 1) {
+        $email = '';
+    }
+
     return [
         'id' => (int) $row['id'],
         'resident_code' => (string) $row['resident_code'],
         'full_name' => (string) $row['full_name'],
         'initial' => resident_initial((string) $row['full_name']),
         'user_id' => (int) $row['user_id'],
-        'email' => (string) ($row['email'] ?? ''),
+        'email' => $email,
         'phone' => (string) ($row['phone'] ?? ''),
         'role_code' => (string) ($row['role_code'] ?? ''),
         'address_line' => (string) $row['address_line'],
         'household_number' => $row['household_number'] !== null ? (string) $row['household_number'] : null,
+        'resident_type' => isset($row['resident_type']) && $row['resident_type'] !== null
+            ? (string) $row['resident_type']
+            : null,
         'created_at' => (string) $row['created_at'],
     ];
 }
@@ -51,7 +59,9 @@ public function official_resident_details(array $row): array
 public function list_official_residents(?string $search = null, int $limit = 200): array
 {
     $limit = max(1, min($limit, 500));
-    $sql = "SELECT r.id, r.user_id, r.resident_code, r.full_name, r.household_number, r.address_line, r.created_at, u.email, u.phone, ro.code AS role_code
+    $residentTypeColumn = $this->resident_type_column_exists();
+    $residentTypeSelect = $residentTypeColumn ? 'r.resident_type' : 'NULL AS resident_type';
+    $sql = "SELECT r.id, r.user_id, r.resident_code, r.full_name, r.household_number, {$residentTypeSelect}, r.address_line, r.created_at, u.email, u.phone, ro.code AS role_code
             FROM residents r
             JOIN users u ON u.id = r.user_id
             JOIN roles ro ON ro.id = u.role_id
@@ -184,13 +194,17 @@ public function delete_official_resident(int $residentId, int $officialUserId): 
 public function official_archived_resident_details(array $row): array
 {
     $fullName = (string) $row['full_name'];
+    $email = (string) ($row['email'] ?? '');
+    if (preg_match('/^member-[a-f0-9]{24}@ebarangay\.local$/', $email) === 1) {
+        $email = '';
+    }
 
     return [
         'id' => (int) $row['id'],
         'resident_code' => (string) $row['resident_code'],
         'full_name' => $fullName,
         'initial' => resident_initial($fullName),
-        'email' => (string) ($row['email'] ?? ''),
+        'email' => $email,
         'phone' => (string) ($row['phone'] ?? ''),
         'deleted_at' => (string) $row['deleted_at'],
         'days_remaining' => max(0, (int) ($row['days_remaining'] ?? 0)),
@@ -340,6 +354,49 @@ public function next_household_number(): string
     return 'HH-' . str_pad((string) ($max + 1), 5, '0', STR_PAD_LEFT);
 }
 
+public function household_parent(string $householdNumber): ?array
+{
+    $householdNumber = trim($householdNumber);
+    if ($householdNumber === '') {
+        return null;
+    }
+
+    $residentTypeColumn = $this->resident_type_column_exists();
+    $residentTypeSelect = $residentTypeColumn ? 'r.resident_type' : 'NULL AS resident_type';
+    $parentOrder = $residentTypeColumn
+        ? "CASE WHEN r.resident_type = 'parent' THEN 0 ELSE 1 END, "
+        : '';
+
+    $statement = db()->prepare(
+        "SELECT r.id, r.user_id, r.resident_code, r.full_name, r.household_number,
+                {$residentTypeSelect}, r.address_line, r.created_at, u.email, u.phone
+         FROM residents r
+         JOIN users u ON u.id = r.user_id
+         WHERE r.household_number = ? AND u.deleted_at IS NULL
+         ORDER BY {$parentOrder}r.created_at ASC, r.id ASC
+         LIMIT 1"
+    );
+    $statement->execute([$householdNumber]);
+    $row = $statement->fetch();
+
+    if ($row === false) {
+        return null;
+    }
+
+    $parent = $this->official_resident_details($row);
+
+    $count = db()->prepare(
+        "SELECT COUNT(*)
+         FROM residents r
+         JOIN users u ON u.id = r.user_id
+         WHERE r.household_number = ? AND u.deleted_at IS NULL"
+    );
+    $count->execute([$householdNumber]);
+    $parent['member_count'] = (int) $count->fetchColumn();
+
+    return $parent;
+}
+
 public function resident_type_column_exists(): bool
 {
     if (self::$residentTypeColumnExists !== null) {
@@ -371,10 +428,13 @@ public function create_official_resident(array $input): array
     $sex = strtolower(trim((string) ($input['sex'] ?? '')));
     $civilStatus = strtolower(trim((string) ($input['civil_status'] ?? '')));
     $email = strtolower(trim((string) ($input['email'] ?? '')));
+    $emailProvided = $email !== '';
     $phoneRaw = trim((string) ($input['phone'] ?? ''));
     $phone = $phoneRaw === '' ? null : normalize_phone($phoneRaw);
     $householdNumber = trim((string) ($input['household_number'] ?? ''));
     $addressLine = trim((string) ($input['address_line'] ?? ''));
+    $parentResident = null;
+    $residentType = null;
 
     $namePattern = "/^[\p{L}\s.'-]+$/u";
 
@@ -410,7 +470,21 @@ public function create_official_resident(array $input): array
         return ['ok' => false, 'status' => 422, 'error' => 'Select a civil status.'];
     }
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
+    if (strlen($householdNumber) > 40) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
+    }
+
+    if ($householdNumber !== '') {
+        $parentResident = $this->household_parent($householdNumber);
+        if ($parentResident === null) {
+            return ['ok' => false, 'status' => 422, 'error' => 'No registered parent was found for household number ' . $householdNumber . '.'];
+        }
+        $householdNumber = trim((string) ($parentResident['household_number'] ?? $householdNumber));
+        $addressLine = (string) $parentResident['address_line'];
+        $residentType = 'child';
+    }
+
+    if ($emailProvided && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190)) {
         return ['ok' => false, 'status' => 422, 'error' => 'Enter a valid email address.'];
     }
     if ($phoneRaw !== '' && $phone === null) {
@@ -418,9 +492,6 @@ public function create_official_resident(array $input): array
     }
     if (strlen($addressLine) < 5 || strlen($addressLine) > 255) {
         return ['ok' => false, 'status' => 422, 'error' => 'Enter the complete address.'];
-    }
-    if (strlen($householdNumber) > 40) {
-        return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
     }
 
     $fullName = $firstName;
@@ -432,16 +503,20 @@ public function create_official_resident(array $input): array
         $fullName .= ' ' . $suffix;
     }
 
+    $storedEmail = $emailProvided
+        ? $email
+        : 'member-' . bin2hex(random_bytes(12)) . '@ebarangay.local';
+
     $pdo = db();
     $pdo->beginTransaction();
 
     try {
         $existing = $pdo->prepare("SELECT email, phone FROM users WHERE email = ? OR (? IS NOT NULL AND phone = ?) LIMIT 1");
-        $existing->execute([$email, $phone, $phone]);
+        $existing->execute([$storedEmail, $phone, $phone]);
         $existingUser = $existing->fetch();
         if ($existingUser) {
             $pdo->rollBack();
-            $field = strtolower((string) $existingUser['email']) === $email ? 'email address' : 'mobile number';
+            $field = strtolower((string) $existingUser['email']) === $storedEmail ? 'email address' : 'mobile number';
             return ['ok' => false, 'status' => 409, 'error' => 'An account with this ' . $field . ' already exists.'];
         }
 
@@ -449,7 +524,7 @@ public function create_official_resident(array $input): array
             "INSERT INTO users (role_id, email, phone, password_hash, account_type, status)
              VALUES (1, ?, ?, ?, 'resident', 'active')"
         );
-        $insertUser->execute([$email, $phone, password_hash(random_token(32), PASSWORD_BCRYPT)]);
+        $insertUser->execute([$storedEmail, $phone, password_hash(random_token(32), PASSWORD_BCRYPT)]);
         $userId = (int) $pdo->lastInsertId();
         if ($userId < 1) {
             $pdo->rollBack();
@@ -477,6 +552,12 @@ public function create_official_resident(array $input): array
             $sex,
             $civilStatus,
         ]);
+        $residentId = (int) $pdo->lastInsertId();
+
+        if ($residentType !== null && $this->resident_type_column_exists()) {
+            $pdo->prepare("UPDATE residents SET resident_type = ? WHERE id = ?")
+                ->execute([$residentType, $residentId]);
+        }
 
         $pdo->commit();
 
