@@ -188,7 +188,7 @@ public function register_account(array $input): array
     $fullName = trim((string) ($input['fullName'] ?? ''));
     $email = strtolower(trim((string) ($input['email'] ?? '')));
     $address = trim((string) ($input['address'] ?? ''));
-    $householdNumber = trim((string) ($input['householdNumber'] ?? ''));
+    $residentType = strtolower(trim((string) ($input['residentType'] ?? '')));
     $password = (string) ($input['password'] ?? '');
     $emailProof = trim((string) ($input['emailProof'] ?? ''));
     $phone = normalize_phone((string) ($input['phone'] ?? ''));
@@ -205,8 +205,8 @@ public function register_account(array $input): array
     if (strlen($address) < 5 || strlen($address) > 255) {
         return ['ok' => false, 'status' => 422, 'error' => 'Enter your complete address.'];
     }
-    if (strlen($householdNumber) > 40) {
-        return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
+    if (!in_array($residentType, ['parent', 'child'], true)) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Select whether you are a parent or child.'];
     }
     $passwordError = validate_password_error($password);
     if ($passwordError !== null) {
@@ -250,6 +250,9 @@ public function register_account(array $input): array
         $firstName = $parts[0];
         $lastName = count($parts) > 1 ? implode(' ', array_slice($parts, 1)) : null;
 
+        $residentModel = new ResidentModel();
+        $householdValue = $residentType === 'parent' ? $residentModel->next_household_number() : null;
+
         $insertResident = $pdo->prepare("INSERT INTO residents (user_id, resident_code, full_name, first_name, last_name, household_number, address_line) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $insertResident->execute([
             $userId,
@@ -257,9 +260,14 @@ public function register_account(array $input): array
             $fullName,
             $firstName,
             $lastName,
-            $householdNumber !== '' ? $householdNumber : null,
+            $householdValue,
             $address,
         ]);
+
+        if ($residentModel->resident_type_column_exists()) {
+            $pdo->prepare("UPDATE residents SET resident_type = ? WHERE user_id = ? LIMIT 1")
+                ->execute([$residentType, $userId]);
+        }
 
         $pdo->prepare("UPDATE auth_tokens SET used_at = NOW() WHERE id = ?")->execute([(int) $proof['id']]);
         $pdo->commit();

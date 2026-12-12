@@ -297,6 +297,22 @@
     };
     const f = (n) => (form.elements[n]?.value || "").trim();
 
+    const householdWrap = $("#signup-household-wrap"),
+      residentTypeInput = form.elements.residentType,
+      householdInput = form.elements.householdNumber,
+      householdPreview = householdInput ? householdInput.value : "";
+    const syncResidentType = () => {
+      if (!residentTypeInput || !householdWrap || !householdInput) return;
+      const isParent = residentTypeInput.value === "parent";
+      householdWrap.classList.toggle("hidden", !isParent);
+      householdInput.disabled = !isParent;
+      householdInput.value = isParent ? householdPreview : "";
+    };
+    if (residentTypeInput) {
+      residentTypeInput.addEventListener("change", syncResidentType);
+    }
+    syncResidentType();
+
     const email = form.elements.email,
       evb = $("#email-verify-btn");
     const EM = $("#email-modal"),
@@ -469,6 +485,7 @@
         em = f("email"),
         ph = f("phone"),
         ad = f("address"),
+        rt = f("residentType"),
         pw = form.elements.password.value;
       if (
         full.length < 2 ||
@@ -480,6 +497,9 @@
         return fail(
           "Please complete all required fields with valid information.",
         );
+      }
+      if (!rt) {
+        return fail("Select whether you are a parent or child.");
       }
       if (verifiedEmail !== em || !emailProof) {
         openEmail();
@@ -494,6 +514,7 @@
             email: em,
             phone: ph,
             address: ad,
+            residentType: rt,
             householdNumber: f("householdNumber"),
             password: pw,
             emailProof,

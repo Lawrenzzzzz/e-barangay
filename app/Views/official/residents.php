@@ -385,20 +385,12 @@ $residentArchiveDays = $residentArchiveDays ?? (function_exists('resident_archiv
                 </select>
               </div>
               <div class="col-12 col-md-4">
-                <label class="form-label" for="ar-resident-type">Resident type</label>
-                <select class="form-select" id="ar-resident-type" name="resident_type" required>
-                  <option value="">Select</option>
-                  <option value="parent">Parent</option>
-                  <option value="child">Child</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
                 <label class="form-label" for="ar-phone">Phone number</label>
                 <input class="form-control" id="ar-phone" name="phone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX">
               </div>
-              <div class="col-12 col-md-4 d-none" id="ar-household-wrap">
+              <div class="col-12 col-md-4">
                 <label class="form-label" for="ar-household">Household number</label>
-                <input class="form-control" id="ar-household" name="household_number" maxlength="40" placeholder="Auto-generated for parents" readonly>
+                <input class="form-control" id="ar-household" name="household_number" maxlength="40" placeholder="Optional">
               </div>
               <div class="col-12 col-md-6">
                 <label class="form-label" for="ar-email">Email address</label>

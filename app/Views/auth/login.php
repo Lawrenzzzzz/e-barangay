@@ -143,7 +143,14 @@ declare(strict_types=1);
 
                     <div class="stack" data-modes="signup">
                         <label class="field"><span class="label">Complete address</span><input class="input" name="address" placeholder="House no., street, purok" autocomplete="street-address"></label>
-                        <label class="field"><span class="label">Household number (optional)</span><input class="input" name="householdNumber" placeholder="e.g. HH-0241"></label>
+                        <label class="field"><span class="label">Resident type</span>
+                            <select class="input" name="residentType" required>
+                                <option value="">Select</option>
+                                <option value="parent">Parent</option>
+                                <option value="child">Child</option>
+                            </select>
+                        </label>
+                        <label class="field hidden" id="signup-household-wrap"><span class="label">Household number</span><input class="input" name="householdNumber" value="<?= htmlspecialchars((string) ($signupHouseholdPreview ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly></label>
                     </div>
 
                     <div class="field" data-modes="signin signup">

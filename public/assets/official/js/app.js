@@ -86,10 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const successEl = document.getElementById("add-resident-success");
     const submitBtn = document.getElementById("add-resident-submit");
     let submittingResident = false;
-    let nextHouseholdNumber = "";
-    const residentTypeInput = document.getElementById("ar-resident-type");
-    const householdWrap = document.getElementById("ar-household-wrap");
-    const householdInput = document.getElementById("ar-household");
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     const csrf = csrfMeta ? csrfMeta.getAttribute("content") || "" : "";
     const parseBirthDate = (value) => {
@@ -139,22 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
       errorEl.classList.remove("d-none");
     };
 
-    function syncResidentType() {
-      if (!residentTypeInput || !householdWrap || !householdInput) return;
-      const type = residentTypeInput.value;
-      if (type === "parent") {
-        householdWrap.classList.remove("d-none");
-        householdInput.disabled = false;
-        householdInput.readOnly = true;
-        householdInput.value = nextHouseholdNumber || householdInput.value;
-      } else {
-        householdWrap.classList.add("d-none");
-        householdInput.value = "";
-        householdInput.readOnly = true;
-        householdInput.disabled = true;
-      }
-    }
-
     async function loadNextCode() {
       codeEl.textContent = "Loading\u2026";
       try {
@@ -164,12 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         const data = await response.json();
         codeEl.textContent = data && data.ok ? data.resident_code : "Unavailable";
-        nextHouseholdNumber = data && data.ok && data.household_number ? data.household_number : "";
-        syncResidentType();
       } catch (error) {
         codeEl.textContent = "Unavailable";
-        nextHouseholdNumber = "";
-        syncResidentType();
       }
     }
 
@@ -179,8 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function openModal() {
       clearAlerts();
       addForm.reset();
-      nextHouseholdNumber = "";
-      syncResidentType();
       addResidentModal.style.display = "block";
       addResidentModal.classList.add("show");
       addResidentModal.removeAttribute("aria-hidden");
@@ -211,15 +185,10 @@ document.addEventListener("DOMContentLoaded", () => {
       addForm.reset();
       clearAlerts();
       codeEl.textContent = "Loading\u2026";
-      nextHouseholdNumber = "";
-      syncResidentType();
     }
 
     if (openBtn) {
       openBtn.addEventListener("click", openModal);
-    }
-    if (residentTypeInput) {
-      residentTypeInput.addEventListener("change", syncResidentType);
     }
     addResidentModal
       .querySelectorAll('[data-bs-dismiss="modal"]')
@@ -261,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
         civil_status: addForm.civil_status.value,
         email: addForm.email.value.trim(),
         phone: addForm.phone.value.trim(),
-        resident_type: addForm.resident_type ? addForm.resident_type.value : "",
+        household_number: addForm.household_number.value.trim(),
         address_line: addForm.address_line.value.trim(),
       };
 
@@ -275,10 +244,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!payload.sex || !payload.civil_status) {
         showError("Select the resident's sex and civil status.");
-        return;
-      }
-      if (!payload.resident_type) {
-        showError("Select whether the resident is a parent or child.");
         return;
       }
       if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
@@ -316,8 +281,6 @@ document.addEventListener("DOMContentLoaded", () => {
             " Refreshing the list\u2026";
           successEl.classList.remove("d-none");
           addForm.reset();
-          nextHouseholdNumber = "";
-          syncResidentType();
           setTimeout(() => location.reload(), 1400);
           return;
         }

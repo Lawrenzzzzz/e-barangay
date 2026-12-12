@@ -340,7 +340,7 @@ public function next_household_number(): string
     return 'HH-' . str_pad((string) ($max + 1), 5, '0', STR_PAD_LEFT);
 }
 
-private function resident_type_column_exists(): bool
+public function resident_type_column_exists(): bool
 {
     if (self::$residentTypeColumnExists !== null) {
         return self::$residentTypeColumnExists;
@@ -373,7 +373,7 @@ public function create_official_resident(array $input): array
     $email = strtolower(trim((string) ($input['email'] ?? '')));
     $phoneRaw = trim((string) ($input['phone'] ?? ''));
     $phone = $phoneRaw === '' ? null : normalize_phone($phoneRaw);
-    $residentType = strtolower(trim((string) ($input['resident_type'] ?? '')));
+    $householdNumber = trim((string) ($input['household_number'] ?? ''));
     $addressLine = trim((string) ($input['address_line'] ?? ''));
 
     $namePattern = "/^[\p{L}\s.'-]+$/u";
@@ -419,8 +419,8 @@ public function create_official_resident(array $input): array
     if (strlen($addressLine) < 5 || strlen($addressLine) > 255) {
         return ['ok' => false, 'status' => 422, 'error' => 'Enter the complete address.'];
     }
-    if (!in_array($residentType, ['parent', 'child'], true)) {
-        return ['ok' => false, 'status' => 422, 'error' => 'Select whether the resident is a parent or child.'];
+    if (strlen($householdNumber) > 40) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
     }
 
     $fullName = $firstName;
@@ -457,8 +457,6 @@ public function create_official_resident(array $input): array
         }
         $residentCode = resident_code_for_user($userId);
 
-        $householdValue = $residentType === 'parent' ? $this->next_household_number() : null;
-
         $insertResident = $pdo->prepare(
             "INSERT INTO residents
                 (user_id, resident_code, full_name, first_name, middle_name, last_name, suffix,
@@ -473,17 +471,12 @@ public function create_official_resident(array $input): array
             $middleName !== '' ? $middleName : null,
             $lastName,
             $suffix !== '' ? $suffix : null,
-            $householdValue,
+            $householdNumber !== '' ? $householdNumber : null,
             $addressLine,
             $birthDate,
             $sex,
             $civilStatus,
         ]);
-
-        if ($this->resident_type_column_exists()) {
-            $insertType = $pdo->prepare("UPDATE residents SET resident_type = ? WHERE user_id = ? LIMIT 1");
-            $insertType->execute([$residentType, $userId]);
-        }
 
         $pdo->commit();
 
