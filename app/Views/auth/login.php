@@ -19,7 +19,7 @@ declare(strict_types=1);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="<?= url('assets/auth/styles.css') ?>">
-    <link rel="stylesheet" href="<?= url('assets/auth/auth.css') ?>">
+    <link rel="stylesheet" href="<?= url('assets/auth/auth.css') . '?v=' . filemtime(FCPATH . 'assets/auth/auth.css') ?>">
 </head>
 <body>
 <main class="auth-shell">
