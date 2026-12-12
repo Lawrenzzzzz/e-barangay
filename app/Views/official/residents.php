@@ -166,7 +166,7 @@ $residentArchiveDays = $residentArchiveDays ?? (function_exists('resident_archiv
           <input type="search" name="q" value="<?= $esc($residentSearch) ?>" placeholder="Search name, code, email, or address..." aria-label="Search residents">
         </form>
         <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-outline-secondary fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#archivedResidentsSection" aria-expanded="false" aria-controls="archivedResidentsSection">
+          <button class="btn btn-outline-secondary fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#archivedResidentsModal">
             <i class="bi bi-archive me-1"></i> Archive
             <span class="badge bg-secondary ms-1"><?= count($archivedResidents) ?></span>
           </button>
@@ -262,60 +262,69 @@ $residentArchiveDays = $residentArchiveDays ?? (function_exists('resident_archiv
         </div>
       </div>
 
-      <div class="collapse mt-4" id="archivedResidentsSection">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <h6 class="mb-0 fw-bold">Archived residents</h6>
-          <small class="text-muted">Deleted residents are permanently removed after <?= (int) $residentArchiveDays ?> days.</small>
+  <div class="modal fade" id="archivedResidentsModal" tabindex="-1" aria-labelledby="archivedResidentsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header align-items-start">
+          <div>
+            <h5 class="modal-title" id="archivedResidentsModalLabel">Archived residents</h5>
+            <div class="small text-muted mt-1">Deleted residents are permanently removed after <?= (int) $residentArchiveDays ?> days.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="table-card">
-          <div class="table-responsive table-scrollable">
-            <table class="residents-table">
-              <thead>
-                <tr>
-                  <th>Resident</th>
-                  <th>Contact</th>
-                  <th>Archived</th>
-                  <th>Time left</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php if ($archivedResidents): ?>
-                  <?php foreach ($archivedResidents as $archived): ?>
-                    <tr>
-                      <td>
-                        <div class="resident-person">
-                          <span class="resident-avatar"><?= $esc($archived['initial']) ?></span>
-                          <div>
-                            <div class="fw-semibold"><?= $esc($archived['full_name']) ?></div>
-                            <div class="resident-meta"><?= $esc($archived['resident_code']) ?></div>
+        <div class="modal-body">
+          <div class="table-card">
+            <div class="table-responsive table-scrollable">
+              <table class="residents-table">
+                <thead>
+                  <tr>
+                    <th>Resident</th>
+                    <th>Contact</th>
+                    <th>Archived</th>
+                    <th>Time left</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php if ($archivedResidents): ?>
+                    <?php foreach ($archivedResidents as $archived): ?>
+                      <tr>
+                        <td>
+                          <div class="resident-person">
+                            <span class="resident-avatar"><?= $esc($archived['initial']) ?></span>
+                            <div>
+                              <div class="fw-semibold"><?= $esc($archived['full_name']) ?></div>
+                              <div class="resident-meta"><?= $esc($archived['resident_code']) ?></div>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td><?= $archived['email'] !== '' ? $esc($archived['email']) : '<span class="text-muted">No email</span>' ?></td>
-                      <td><?= $esc(date('M j, Y', strtotime($archived['deleted_at']))) ?></td>
-                      <td><?= (int) $archived['days_remaining'] ?> day<?= (int) $archived['days_remaining'] === 1 ? '' : 's' ?></td>
-                      <td>
-                        <form method="post" action="<?= url('official/residents') ?>" class="d-inline" onsubmit="return confirm('Restore this resident?');">
-                          <input type="hidden" name="action" value="restore">
-                          <input type="hidden" name="csrf_token" value="<?= $esc($csrf) ?>">
-                          <input type="hidden" name="resident_id" value="<?= $archived['id'] ?>">
-                          <input type="hidden" name="q" value="<?= $esc($residentSearch) ?>">
-                          <button type="submit" class="btn btn-success btn-sm fw-semibold">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Restore
-                          </button>
-                        </form>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php else: ?>
-                  <tr><td colspan="5" class="text-center text-muted py-4">No archived residents.</td></tr>
-                <?php endif; ?>
-              </tbody>
-            </table>
+                        </td>
+                        <td><?= $archived['email'] !== '' ? $esc($archived['email']) : '<span class="text-muted">No email</span>' ?></td>
+                        <td><?= $esc(date('M j, Y', strtotime($archived['deleted_at']))) ?></td>
+                        <td><?= (int) $archived['days_remaining'] ?> day<?= (int) $archived['days_remaining'] === 1 ? '' : 's' ?></td>
+                        <td>
+                          <form method="post" action="<?= url('official/residents') ?>" class="d-inline" onsubmit="return confirm('Restore this resident?');">
+                            <input type="hidden" name="action" value="restore">
+                            <input type="hidden" name="csrf_token" value="<?= $esc($csrf) ?>">
+                            <input type="hidden" name="resident_id" value="<?= $archived['id'] ?>">
+                            <input type="hidden" name="q" value="<?= $esc($residentSearch) ?>">
+                            <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                              <i class="bi bi-arrow-counterclockwise me-1"></i> Restore
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  <?php else: ?>
+                    <tr><td colspan="5" class="text-center text-muted py-4">No archived residents.</td></tr>
+                  <?php endif; ?>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
+    </div>
+  </div>
     </div>
   </div>
 
