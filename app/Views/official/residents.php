@@ -109,7 +109,7 @@ foreach ($residents as $resident) {
   <link rel="stylesheet" href="<?= url('assets/official/libs/bootstrap/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   
-  <link rel="stylesheet" href="<?= url('assets/official/css/ebarangay.css') ?>?v=20261123b">
+  <link rel="stylesheet" href="<?= url('assets/official/css/ebarangay.css') . '?v=' . filemtime(FCPATH . 'assets/official/css/ebarangay.css') ?>">
   <style>
     @media (max-width: 575.98px) {
       #addResidentModal .modal-dialog {

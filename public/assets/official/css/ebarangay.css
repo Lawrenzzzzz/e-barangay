@@ -1657,8 +1657,8 @@ body.official-glass-page .activity-icon.kind-document {
 }
 
 body.official-glass-page .activity-icon.kind-blotter {
-  color: #8f4b20;
-  background: rgba(192, 124, 59, 0.14);
+  color: #1f4d3a;
+  background: rgba(31, 77, 58, 0.12);
 }
 
 body.official-glass-page .activity-icon.kind-payment {
@@ -1667,8 +1667,12 @@ body.official-glass-page .activity-icon.kind-payment {
 }
 
 body.official-glass-page .activity-icon.kind-announcement {
-  color: #8f4b20;
-  background: rgba(192, 124, 59, 0.14);
+  color: #1f4d3a;
+  background: rgba(31, 77, 58, 0.12);
+}
+
+body.official-glass-page .bi {
+  color: #1f4d3a !important;
 }
 
 body.official-glass-page :focus-visible {
