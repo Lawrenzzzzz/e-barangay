@@ -71,13 +71,13 @@ if (!isset($esc)) {
     </div>
 </div>
 
-<!-- PROJECT IMPLEMENTATION AND ACCOMPLISHMENT REPORT MODAL -->
+<!-- PROJECT IMPLEMENTATION REPORT MODAL -->
 <div class="modal fade" id="projectReportModal" tabindex="-1" aria-labelledby="projectReportModalLabel" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <form id="project-report-form">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="projectReportModalLabel">Project Implementation and Accomplishment Report</h5>
+                    <h5 class="modal-title fw-bold" id="projectReportModalLabel">Project Implementation Report</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
@@ -187,7 +187,7 @@ if (!isset($esc)) {
                         </div>
                         <div class="col-md-4">
                             <label for="report-reviewed-by" class="form-label">Reviewed by</label>
-                            <input type="text" class="form-control" id="report-reviewed-by" placeholder="Barangay Treasurer" required>
+                            <input type="text" class="form-control" id="report-reviewed-by" placeholder="Barangay Officials" required>
                         </div>
                         <div class="col-md-4">
                             <label for="report-approved-by" class="form-label">Approved by</label>
@@ -195,7 +195,7 @@ if (!isset($esc)) {
                         </div>
                         <div class="col-md-4">
                             <label for="report-date" class="form-label">Date</label>
-                            <input type="text" class="form-control" id="report-date" placeholder="MM/DD/YYYY" required>
+                            <input type="date" class="form-control" id="report-date" required>
                         </div>
                     </div>
                 </div>
@@ -547,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     prepared_by: fieldValue('report-prepared-by'),
                     reviewed_by: fieldValue('report-reviewed-by'),
                     approved_by: fieldValue('report-approved-by'),
-                    date: fieldValue('report-date'),
+                    date: fromDateInputValue(fieldValue('report-date')),
                 },
             });
             replaceProject(updated);
