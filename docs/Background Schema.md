@@ -151,22 +151,23 @@ ebarangaysystem/
 │       └── welcome_message.php
 ├── database/
 │   └── migrations/
-│       ├── 012_barangay_settings.sql
-│       ├── 013_document_types_fees.sql
-│       ├── 014_account_profiles.sql
-│       ├── 015_budget_allocation_lock.sql
-│       ├── 016_attendance.sql
-│       ├── 017_user_accounts_view.sql
-│       ├── 018_fix_auth_tokens_auto_increment.sql
-│       ├── 019_repair_auto_increment_ids.sql
-│       ├── 020_attendance_records_auto_increment.sql
-│       ├── 021_repair_announcements_auto_increment.sql
-│       ├── 022_repair_reports_auto_increment.sql
-│       ├── 023_sync_report_chairman_name.sql
-│       ├── 024_dedupe_attendance_records.sql
-│       ├── 025_repair_official_applications_auto_increment.sql
-│       ├── 026_user_permissions_projects.sql
-│       └── 027_user_permissions_budget.sql
+│       ├── 001_barangay_settings.sql
+│       ├── 002_document_types_fees.sql
+│       ├── 003_account_profiles.sql
+│       ├── 004_budget_allocation_lock.sql
+│       ├── 005_attendance.sql
+│       ├── 006_user_accounts_view.sql
+│       ├── 007_fix_auth_tokens_auto_increment.sql
+│       ├── 008_repair_auto_increment_ids.sql
+│       ├── 009_attendance_records_auto_increment.sql
+│       ├── 010_repair_announcements_auto_increment.sql
+│       ├── 011_repair_reports_auto_increment.sql
+│       ├── 012_sync_report_chairman_name.sql
+│       ├── 013_dedupe_attendance_records.sql
+│       ├── 014_repair_official_applications_auto_increment.sql
+│       ├── 015_user_permissions_projects.sql
+│       ├── 016_user_permissions_budget.sql
+│       └── 017_resident_type.sql
 ├── docs/
 │   ├── Technical Requirements Document.md
 │   ├── Product Requirements Document.md

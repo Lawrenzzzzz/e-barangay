@@ -440,7 +440,7 @@ The base migrations `001` through `011` are not present in the repository, so th
 2. Ensure debug OTP and reset URL helpers are disabled in production.
 3. Configure real SMTP credentials and monitor email delivery.
 4. Restore or document base migrations `001` through `011`.
-5. Complete `024_dedupe_attendance_records.sql`, which is currently an empty stub.
+5. Complete `013_dedupe_attendance_records.sql`, which is currently an empty stub.
 6. Verify and test all server-side authorization checks, especially resident-scoped APIs and official/admin boundaries.
 7. Replace placeholder landing contact numbers.
 8. Add domain tests for critical workflows.

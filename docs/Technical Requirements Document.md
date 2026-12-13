@@ -406,7 +406,7 @@ Error response:
 | ID | Requirement |
 | :-- | :-- |
 | TR-DB-15 | A complete baseline schema MUST be restored or documented; migrations `001`–`011` are missing. |
-| TR-DB-16 | `024_dedupe_attendance_records.sql` MUST be completed before enforcing the attendance uniqueness constraint. |
+| TR-DB-16 | `013_dedupe_attendance_records.sql` MUST be completed before enforcing the attendance uniqueness constraint. |
 | TR-DB-17 | Existing SQL migrations MUST be catalogued with execution order, checksum, author, and rollback plan. |
 | TR-DB-18 | Migration scripts MUST be idempotent or explicitly marked as one-time repairs. |
 | TR-DB-19 | Destructive migrations MUST require backup verification and peer review. |
@@ -643,7 +643,7 @@ Error response:
 | Missing `APP_KEY` safety | Require production `APP_KEY`; fail startup or health check when missing/insecure |
 | Debug data exposure | Enforce production guard on `debug_code` and `debug_reset_url` |
 | Missing schema baseline | Restore or document migrations `001`–`011` |
-| Empty migration | Complete `024_dedupe_attendance_records.sql` before adding unique attendance index |
+| Empty migration | Complete `013_dedupe_attendance_records.sql` before adding unique attendance index |
 | CSRF inconsistency | Verify all mutating endpoints call `verify_csrf()` and all clients send the token |
 | Authorization gaps | Add automated tests for role/ownership boundaries |
 | HTTPS enforcement | Enable/configure production HTTPS and secure cookies |

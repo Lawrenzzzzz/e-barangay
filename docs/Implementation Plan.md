@@ -92,7 +92,7 @@ The plan deliberately separates:
 | IMPL-007 | Disable debug OTP and reset URL responses in production | Production guard | Debug fields never appear in production API responses |
 | IMPL-008 | Configure real SMTP credentials and delivery monitoring | Mail configuration and alerts | Verification/reset emails send and failures are logged safely |
 | IMPL-009 | Restore or document base migrations `001`–`011` | Migration baseline | New database can be created from documented SQL |
-| IMPL-010 | Complete `024_dedupe_attendance_records.sql` | Finished repair migration | Duplicate attendance records are safely removed before unique index enforcement |
+| IMPL-010 | Complete `013_dedupe_attendance_records.sql` | Finished repair migration | Duplicate attendance records are safely removed before unique index enforcement |
 | IMPL-011 | Audit CSRF on all mutating API endpoints | CSRF audit result | All mutating endpoints verify token; all clients send token |
 | IMPL-012 | Add authorization tests for role and ownership boundaries | PHPUnit tests | Residents cannot access others' data; officials cannot access admin-only actions |
 | IMPL-013 | Enforce HTTPS and secure cookies in production | Config/deployment change | Production redirects to HTTPS; cookies use `secure` |
