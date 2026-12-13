@@ -46,6 +46,26 @@ ebarangaysystem/
 │   │   ├── PageNotFound.php
 │   │   └── ResidentController.php
 │   ├── Database/
+│   │   ├── Migrations/
+│   │   │   ├── 001_barangay_settings.sql
+│   │   │   ├── 002_document_types_fees.sql
+│   │   │   ├── 003_account_profiles.sql
+│   │   │   ├── 004_budget_allocation_lock.sql
+│   │   │   ├── 005_attendance.sql
+│   │   │   ├── 006_user_accounts_view.sql
+│   │   │   ├── 007_fix_auth_tokens_auto_increment.sql
+│   │   │   ├── 008_repair_auto_increment_ids.sql
+│   │   │   ├── 009_attendance_records_auto_increment.sql
+│   │   │   ├── 010_repair_announcements_auto_increment.sql
+│   │   │   ├── 011_repair_reports_auto_increment.sql
+│   │   │   ├── 012_sync_report_chairman_name.sql
+│   │   │   ├── 013_dedupe_attendance_records.sql
+│   │   │   ├── 014_repair_official_applications_auto_increment.sql
+│   │   │   ├── 015_user_permissions_projects.sql
+│   │   │   ├── 016_user_permissions_budget.sql
+│   │   │   └── 017_resident_type.sql
+│   │   ├── Seeds/
+│   │   └── cleanup_demo_data.sql
 │   ├── Filters/
 │   ├── Helpers/
 │   ├── Language/
@@ -149,25 +169,6 @@ ebarangaysystem/
 │       │   ├── budget-manager.php
 │       │   └── project-manager.php
 │       └── welcome_message.php
-├── database/
-│   └── migrations/
-│       ├── 001_barangay_settings.sql
-│       ├── 002_document_types_fees.sql
-│       ├── 003_account_profiles.sql
-│       ├── 004_budget_allocation_lock.sql
-│       ├── 005_attendance.sql
-│       ├── 006_user_accounts_view.sql
-│       ├── 007_fix_auth_tokens_auto_increment.sql
-│       ├── 008_repair_auto_increment_ids.sql
-│       ├── 009_attendance_records_auto_increment.sql
-│       ├── 010_repair_announcements_auto_increment.sql
-│       ├── 011_repair_reports_auto_increment.sql
-│       ├── 012_sync_report_chairman_name.sql
-│       ├── 013_dedupe_attendance_records.sql
-│       ├── 014_repair_official_applications_auto_increment.sql
-│       ├── 015_user_permissions_projects.sql
-│       ├── 016_user_permissions_budget.sql
-│       └── 017_resident_type.sql
 ├── docs/
 │   ├── Technical Requirements Document.md
 │   ├── Product Requirements Document.md
@@ -241,7 +242,7 @@ ebarangaysystem/
 | `app/Views/shared/` | Shared project and budget management UI |
 | `public/assets/` | Portal-specific CSS, JavaScript, libraries, and images |
 | `public/uploads/` | Uploaded avatar files |
-| `database/migrations/` | SQL repair and schema-change scripts |
+| `app/Database/Migrations/` | SQL repair and schema-change scripts |
 | `docs/` | Product, technical, flow, design, and repository documentation |
 | `tests/` | PHPUnit test scaffolding and health test |
 

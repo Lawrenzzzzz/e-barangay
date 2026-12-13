@@ -537,5 +537,5 @@ A requirement is considered complete when:
 - `public/assets/official/`
 - `public/assets/admin/`
 - `public/assets/attendance/`
-- `database/migrations/`
+- `app/Database/Migrations/`
 - `docs/e-Barangay System Backend Architecture & Database Design.md`

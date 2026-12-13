@@ -62,7 +62,7 @@ The PRD defines **what** the product must do. This TRD defines **how** the syste
 
 ## 3. Architectural Principles
 
-1. **Public root isolation:** Only `public/` may be web-accessible. `app/`, `database/`, `writable/`, `vendor/`, and configuration files must remain outside the document root.
+1. **Public root isolation:** Only `public/` may be web-accessible. `app/`, `writable/`, `vendor/`, and configuration files must remain outside the document root.
 2. **CI4 front controller:** All web requests enter through `public/index.php` and are dispatched by CodeIgniter routes.
 3. **Session-based security:** Authentication state is stored server-side in PHP sessions; the browser holds only the session cookie and CSRF token.
 4. **Server-side authorization:** Every protected page and API mutation must check role, account status, and ownership on the server.
@@ -160,7 +160,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 | API endpoints | `app/Libraries/page-data/api/` | JSON request handling and response shaping |
 | Views | `app/Views/` | Server-rendered HTML by portal |
 | Assets | `public/assets/` | CSS and JavaScript by portal |
-| Database scripts | `database/migrations/` | Raw SQL migrations/repairs |
+| Database scripts | `app/Database/Migrations/` | Raw SQL migrations/repairs |
 | Logs | `app/Libraries/page-data/storage/logs/` | Application, mail, and PHP error logs |
 
 ### 5.3 Architectural constraints
@@ -173,7 +173,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 | TR-ARCH-04 | API endpoints MUST NOT depend on CI4 auto-routing. |
 | TR-ARCH-05 | New frontend code MUST use the folder convention `public/assets/{portal}/` unless there is a documented shared asset reason. |
 | TR-ARCH-06 | Application URLs MUST use the `url()` helper or `BASE_PATH` so the app works under a subdirectory. |
-| TR-ARCH-07 | New database changes MUST include a reviewed SQL migration in `database/migrations/`. |
+| TR-ARCH-07 | New database changes MUST include a reviewed SQL migration in `app/Database/Migrations/`. |
 | TR-ARCH-08 | New domain logic SHOULD be implemented as testable functions/classes with explicit inputs and outputs rather than inline view/controller code. |
 
 ---
@@ -189,7 +189,7 @@ Configuration must be supplied through `.env`, copied from the provided `env` te
 | Attendance | `AttendanceController`, `app/Views/attendance/`, `public/assets/attendance/`, `lib/attendance.php`, attendance API files |
 | Shared managers | `app/Views/shared/project-manager.php`, `app/Views/shared/budget-manager.php` |
 | Permissions | `lib/permissions.php`, `user_permissions` table |
-| Database | `lib/db.php`, `database/migrations/`, `v_user_accounts` view |
+| Database | `lib/db.php`, `app/Database/Migrations/`, `v_user_accounts` view |
 | Reporting | `lib/reports.php`, official/admin report controllers, jsPDF CDN assets |
 | Email | `lib/mailer.php`, PHPMailer, SMTP configuration |
 
@@ -742,7 +742,7 @@ A technical requirement is complete when:
 - `app/Libraries/page-data/api/`
 - `app/Views/`
 - `public/assets/`
-- `database/migrations/`
+- `app/Database/Migrations/`
 - `phpunit.dist.xml`
 - `tests/`
 - `env`
