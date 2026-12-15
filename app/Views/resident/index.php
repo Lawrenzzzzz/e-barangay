@@ -158,7 +158,7 @@ declare(strict_types=1);
                 <span class="chip <?= $esc($homeChipClasses[$request['document_type']] ?? 'blue') ?>"><?= $esc($homeChipLetters[$request['document_type']] ?? strtoupper(substr($request['document_type'], 0, 1))) ?></span>
                 <div class="req-body">
                   <h3><?= $esc($request['document_name']) ?> <span class="badge <?= $esc($request['status_tone']) ?>"><?= $esc($request['status_label']) ?></span></h3>
-                  <p class="ref">Ref <?= $esc($request['reference_no']) ?> · <?= $esc(date('M j, Y', strtotime($request['created_at']))) ?></p>
+                  <p class="ref">Ref <?= $esc($request['reference_no']) ?> · Qty <?= (int) $request['quantity'] ?> · <?= $esc(date('M j, Y', strtotime($request['created_at']))) ?></p>
                   <div class="bar">
                     <span class="seg"><i style="width:<?= $homeProgress >= 1 ? '100%' : '0' ?>"></i></span>
                     <span class="seg"><i style="width:<?= $homeProgress >= 2 ? '100%' : '0' ?>"></i></span>

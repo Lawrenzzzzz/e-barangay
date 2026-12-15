@@ -10,7 +10,7 @@ declare(strict_types=1);
   <title>Barangay Bucana | Documents</title>
   <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
   <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
-  <link rel="stylesheet" href="<?= url('assets/resident/style.css') ?>?v=3">
+  <link rel="stylesheet" href="<?= url('assets/resident/style.css') ?>?v=4">
 </head>
 <body>
 <div class="shell">
@@ -86,7 +86,9 @@ declare(strict_types=1);
                data-type="<?= $esc($code) ?>"
                data-title="<?= $esc($documentType['name']) ?>"
                data-desc="<?= $esc($documentType['description']) ?>"
-               data-fee="<?= $esc($documentType['summary']) ?>">
+               data-fee="<?= $esc($documentType['summary']) ?>"
+               data-fee-amount="<?= $esc($documentType['fee']) ?>"
+               data-processing="<?= $esc($documentType['processing_label']) ?>">
               <span class="chip <?= $esc($chipClasses[$code] ?? 'blue') ?>"><?= $esc($chipLetters[$code] ?? strtoupper(substr($code, 0, 1))) ?></span>
               <h3><?= $esc($documentType['name']) ?></h3>
               <p><?= $esc($documentType['summary']) ?></p>
@@ -112,6 +114,19 @@ declare(strict_types=1);
             <label class="field area">
               <textarea id="purpose" name="purpose" rows="3" maxlength="300" required placeholder="e.g. Employment requirement, scholarship application, hospital assistance"></textarea>
             </label>
+
+            <label class="field-label" for="quantity">Number of documents</label>
+            <div class="field qty-field">
+              <span>Quantity</span>
+              <div class="qty-control">
+                <input type="number" name="quantity" id="quantity" value="1" min="1" max="50" step="1" inputmode="numeric" aria-describedby="quantity-hint">
+                <span class="qty-arrows">
+                  <button type="button" class="qty-arrow" data-qty-up aria-label="Increase quantity">▲</button>
+                  <button type="button" class="qty-arrow" data-qty-down aria-label="Decrease quantity">▼</button>
+                </span>
+              </div>
+              <small class="qty-hint" id="quantity-hint">How many copies of this document do you need?</small>
+            </div>
 
             <p class="error" id="doc-error" role="alert" hidden></p>
 
@@ -158,6 +173,42 @@ declare(strict_types=1);
   var errorEl = document.getElementById('doc-error');
   var submitBtn = document.getElementById('doc-submit');
   var purposeEl = document.getElementById('purpose');
+  var quantityEl = document.getElementById('quantity');
+  var qtyUp = document.querySelector('[data-qty-up]');
+  var qtyDown = document.querySelector('[data-qty-down]');
+  var minQuantity = 1;
+  var maxQuantity = 50;
+
+  function formatFee(amount) {
+    if (amount <= 0) return 'Free';
+    return '₱' + amount.toLocaleString('en-PH', {
+      minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function currentQuantity() {
+    var value = parseInt(quantityEl.value, 10);
+    if (isNaN(value)) value = minQuantity;
+    if (value < minQuantity) value = minQuantity;
+    if (value > maxQuantity) value = maxQuantity;
+    return value;
+  }
+
+  function updateQuantityButtons() {
+    var value = currentQuantity();
+    if (qtyUp) qtyUp.disabled = value >= maxQuantity;
+    if (qtyDown) qtyDown.disabled = value <= minQuantity;
+  }
+
+  function updateFeeNote() {
+    var pick = active;
+    if (!pick) return;
+    var unitFee = parseFloat(pick.dataset.feeAmount || '0');
+    var total = unitFee * currentQuantity();
+    var processing = pick.dataset.processing || '';
+    feeEl.textContent = formatFee(total) + (processing ? ' · ' + processing : '');
+  }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (char) {
@@ -174,6 +225,41 @@ declare(strict_types=1);
     descEl.textContent = pick.dataset.desc;
     feeEl.textContent = pick.dataset.fee;
     if (typeInput) typeInput.value = pick.dataset.type;
+    updateQuantityButtons();
+    updateFeeNote();
+  }
+
+  function setQuantity(value) {
+    if (!quantityEl) return;
+    var next = parseInt(value, 10);
+    if (isNaN(next)) next = minQuantity;
+    if (next < minQuantity) next = minQuantity;
+    if (next > maxQuantity) next = maxQuantity;
+    quantityEl.value = next;
+    updateQuantityButtons();
+    updateFeeNote();
+  }
+
+  if (qtyUp) {
+    qtyUp.addEventListener('click', function () {
+      setQuantity(currentQuantity() + 1);
+    });
+  }
+
+  if (qtyDown) {
+    qtyDown.addEventListener('click', function () {
+      setQuantity(currentQuantity() - 1);
+    });
+  }
+
+  if (quantityEl) {
+    quantityEl.addEventListener('input', function () {
+      updateQuantityButtons();
+      updateFeeNote();
+    });
+    quantityEl.addEventListener('change', function () {
+      setQuantity(quantityEl.value);
+    });
   }
 
   picks.forEach(function (pick) {
@@ -194,11 +280,12 @@ declare(strict_types=1);
   }
 
   function renderSuccess(request) {
+    var quantity = parseInt(request.quantity, 10) || 1;
     document.getElementById('doc-card').innerHTML =
       '<div class="done">' +
         '<span class="chip">✓</span>' +
         '<h2>Request submitted</h2>' +
-        '<p>Your ' + escapeHtml(request.document_name) + ' request is now pending review.</p>' +
+        '<p>Your ' + escapeHtml(request.document_name) + ' request (' + quantity + ' ' + (quantity === 1 ? 'copy' : 'copies') + ') is now pending review.</p>' +
         '<p>Reference number: <span class="ref-no">' + escapeHtml(request.reference_no) + '</span></p>' +
         '<p>Bring this number and a valid ID when you claim it at the barangay hall.</p>' +
         '<div class="form-foot">' +
@@ -219,6 +306,13 @@ declare(strict_types=1);
       return;
     }
 
+    var quantity = currentQuantity();
+    if (quantity < minQuantity || quantity > maxQuantity) {
+      showError('Choose between ' + minQuantity + ' and ' + maxQuantity + ' documents.');
+      quantityEl.focus();
+      return;
+    }
+
     var csrfMeta = document.querySelector('meta[name="csrf-token"]');
     submitBtn.disabled = true;
     submitBtn.textContent = 'Submitting…';
@@ -234,7 +328,8 @@ declare(strict_types=1);
         credentials: 'same-origin',
         body: JSON.stringify({
           document_type: typeInput.value,
-          purpose: purpose
+          purpose: purpose,
+          quantity: quantity
         })
       });
       var result = await response.json();

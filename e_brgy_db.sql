@@ -357,6 +357,7 @@ CREATE TABLE `document_requests` (
   `address_line` varchar(255) NOT NULL,
   `household_number` varchar(40) DEFAULT NULL,
   `purpose` varchar(300) NOT NULL,
+  `quantity` int(10) UNSIGNED NOT NULL DEFAULT 1,
   `fee` decimal(10,2) NOT NULL DEFAULT 0.00,
   `status` enum('pending','processing','for_payment','ready','released','rejected','cancelled') NOT NULL DEFAULT 'pending',
   `remarks` varchar(255) DEFAULT NULL,

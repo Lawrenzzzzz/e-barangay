@@ -192,6 +192,7 @@ public function document_request_details(array $row): array
         'address_line' => (string) $row['address_line'],
         'household_number' => $row['household_number'] !== null ? (string) $row['household_number'] : null,
         'purpose' => (string) $row['purpose'],
+        'quantity' => max(1, (int) ($row['quantity'] ?? 1)),
         'fee' => (float) $row['fee'],
         'processing_days' => (int) $row['processing_days'],
         'status' => $status,
@@ -603,9 +604,14 @@ public function create_document_request(int $userId, array $input): array
 {
     $typeCode = strtolower(trim((string) ($input['document_type'] ?? $input['type'] ?? '')));
     $purpose = trim((string) ($input['purpose'] ?? ''));
+    $quantity = (int) ($input['quantity'] ?? 1);
 
     if ($typeCode === '') {
         return ['ok' => false, 'status' => 422, 'error' => 'Choose a document to request.'];
+    }
+
+    if ($quantity < 1 || $quantity > 50) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Choose between 1 and 50 documents.'];
     }
 
     $documentType = document_type_by_code($typeCode);
@@ -657,8 +663,8 @@ public function create_document_request(int $userId, array $input): array
             $insert = $pdo->prepare(
                 "INSERT INTO document_requests
                     (id, reference_no, user_id, resident_id, document_type_id, full_name, resident_code,
-                     address_line, household_number, purpose, fee, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+                     address_line, household_number, purpose, quantity, fee, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
             );
             $nextIdStatement = $pdo->prepare(
                 "SELECT COALESCE(MAX(id), 0) + 1 FROM document_requests FOR UPDATE"
@@ -687,7 +693,8 @@ public function create_document_request(int $userId, array $input): array
                         (string) $resident['address_line'],
                         $resident['household_number'] !== null ? (string) $resident['household_number'] : null,
                         $purpose,
-                        $documentType['fee'],
+                        $quantity,
+                        round((float) $documentType['fee'] * $quantity, 2),
                     ]);
                     $requestId = $candidateId;
                     $created = true;

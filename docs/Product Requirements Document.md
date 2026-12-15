@@ -363,7 +363,7 @@ The base migrations `001` through `011` are not present in the repository, so th
 | `auth_tokens` | Email verification and password reset tokens | id, user_id, type, destination, token_hash, expires_at, attempts, used_at, revoked_at, requested_ip, user_agent, metadata |
 | `user_permissions` | Fine-grained permission grants | user_id, permission_code, granted_by |
 | `document_types` | Configurable document catalog and fees | id, code, name, description, fee, processing_days, is_active, sort_order |
-| `document_requests` | Resident document requests | id, reference_no, user_id, resident_id, document_type_id, full_name, resident_code, address_line, household_number, purpose, fee, status, remarks, reviewed_by, reviewed_at, released_at |
+| `document_requests` | Resident document requests | id, reference_no, user_id, resident_id, document_type_id, full_name, resident_code, address_line, household_number, purpose, quantity, fee, status, remarks, reviewed_by, reviewed_at, released_at |
 | `payments` | Document fee payment records | id, document_request_id, user_id, received_by, payee, payment_method, reference_no, amount, status, paid_at |
 | `blotter_reports` | Resident complaints and barangay resolutions | id, reference_no, user_id, resident_id, filed_by, address_line, subject, details, status, remarks, resolution, reviewed_by, reviewed_at, resolved_at |
 | `announcements` | Barangay notices | id, created_by, type, title, content, created_at |

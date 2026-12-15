@@ -12,7 +12,7 @@
                       <span class="badge <?= $esc($request['badge_class']) ?>"><?= $esc($request['status_label']) ?></span>
                     </div>
                     <div class="resident-meta">
-                      <?= $esc($request['document_name']) ?> · Ref <?= $esc($request['reference_no']) ?> · <?= $esc($request['resident_code']) ?>
+                      <?= $esc($request['document_name']) ?> · Qty <?= (int) $request['quantity'] ?> · Ref <?= $esc($request['reference_no']) ?> · <?= $esc($request['resident_code']) ?>
                     </div>
                     <div class="small text-muted mt-1 text-truncate" title="<?= $esc($request['purpose']) ?>">
                       <?= $esc($request['purpose']) ?>
@@ -82,7 +82,7 @@
           <div class="claim-head">
             <div>
               <h6>Payment receipt</h6>
-              <small>Ref <?= $esc($request['reference_no']) ?> · <?= $esc($request['document_name']) ?></small>
+              <small>Ref <?= $esc($request['reference_no']) ?> · <?= $esc($request['document_name']) ?> · Qty <?= (int) $request['quantity'] ?></small>
             </div>
             <button type="button" class="btn-close" data-claim-close aria-label="Close"></button>
           </div>
