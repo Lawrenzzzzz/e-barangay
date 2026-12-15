@@ -24,6 +24,11 @@ function list_residents_for_report(): array
     return (new \App\Models\ResidentModel())->list_residents_for_report(...func_get_args());
 }
 
+function list_residents_for_blotter(int $excludeUserId = 0, int $limit = 500): array
+{
+    return (new \App\Models\ResidentModel())->list_residents_for_blotter(...func_get_args());
+}
+
 function official_barangay_chairman_name(string $fallback = ''): string
 {
     return (new \App\Models\ResidentModel())->official_barangay_chairman_name(...func_get_args());

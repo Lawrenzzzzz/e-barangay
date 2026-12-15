@@ -71,6 +71,16 @@ declare(strict_types=1);
           <div class="field-grid">
             <label class="field"><span>Filed by</span><input type="text" name="filed_by" maxlength="80" value="<?= $esc($userFullName) ?>" readonly></label>
             <label class="field"><span>Address</span><input type="text" name="address" maxlength="120" value="<?= $esc($userAddress) ?>" readonly></label>
+            <div class="field wide">
+              <span>Person being reported</span>
+              <input type="search" id="blotter-reported-search" placeholder="Search registered residents by name or code" aria-label="Search registered residents" autocomplete="off">
+              <select name="reported_user_id" id="blotter-reported-user" aria-label="Person being reported" required>
+                <option value="">Select a registered resident</option>
+                <?php foreach ($blotterResidents as $reportedResident): ?>
+                  <option value="<?= (int) $reportedResident['user_id'] ?>"><?= $esc($reportedResident['full_name'] . ' · ' . $reportedResident['resident_code']) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
             <label class="field wide"><span>What is the report about</span><input type="text" name="subject" id="blotter-subject" maxlength="160" minlength="5" value="" required placeholder="e.g. Noise complaint"></label>
           </div>
 
@@ -116,6 +126,8 @@ declare(strict_types=1);
   var form = document.getElementById('blotter-form');
   if (!card || !form) return;
 
+  var reportedSearchEl = document.getElementById('blotter-reported-search');
+  var reportedEl = document.getElementById('blotter-reported-user');
   var subjectEl = document.getElementById('blotter-subject');
   var detailsEl = document.getElementById('details');
   var errorEl = document.getElementById('blotter-error');
@@ -131,6 +143,21 @@ declare(strict_types=1);
     errorEl.textContent = message;
     errorEl.hidden = false;
   }
+
+  function filterReportedResidents() {
+    var term = reportedSearchEl.value.trim().toLowerCase();
+    Array.prototype.forEach.call(reportedEl.options, function (option, index) {
+      if (index === 0) return;
+      var matches = option.textContent.toLowerCase().indexOf(term) !== -1;
+      option.hidden = !matches;
+      option.disabled = !matches;
+    });
+    if (reportedEl.selectedIndex > 0 && reportedEl.options[reportedEl.selectedIndex].hidden) {
+      reportedEl.value = '';
+    }
+  }
+
+  reportedSearchEl.addEventListener('input', filterReportedResidents);
 
   function renderSuccess(report) {
     card.innerHTML =
@@ -150,9 +177,15 @@ declare(strict_types=1);
     event.preventDefault();
     errorEl.hidden = true;
 
+    var reportedUserId = parseInt(reportedEl.value, 10);
     var subject = subjectEl.value.trim();
     var details = detailsEl.value.trim();
 
+    if (!reportedUserId) {
+      showError('Select the registered resident you are reporting.');
+      reportedEl.focus();
+      return;
+    }
     if (subject.length < 5) {
       showError('Enter a subject for your report (at least 5 characters).');
       subjectEl.focus();
@@ -177,7 +210,7 @@ declare(strict_types=1);
           'X-CSRF-Token': csrfMeta ? csrfMeta.content : ''
         },
         credentials: 'same-origin',
-        body: JSON.stringify({ subject: subject, details: details })
+        body: JSON.stringify({ reported_user_id: reportedUserId, subject: subject, details: details })
       });
       var result = await response.json();
 

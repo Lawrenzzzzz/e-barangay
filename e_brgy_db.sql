@@ -184,6 +184,9 @@ CREATE TABLE `blotter_reports` (
   `reference_no` varchar(30) NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
   `resident_id` bigint(20) UNSIGNED NOT NULL,
+  `reported_user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `reported_resident_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `reported_name` varchar(150) DEFAULT NULL,
   `filed_by` varchar(150) NOT NULL,
   `address_line` varchar(255) NOT NULL,
   `subject` varchar(160) NOT NULL,
@@ -964,6 +967,7 @@ ALTER TABLE `blotter_reports`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_blotter_reports_reference` (`reference_no`),
   ADD KEY `idx_blotter_reports_user_status` (`user_id`,`status`),
+  ADD KEY `idx_blotter_reports_reported` (`reported_user_id`,`status`),
   ADD KEY `idx_blotter_reports_resident` (`resident_id`),
   ADD KEY `idx_blotter_reports_created` (`created_at`),
   ADD KEY `idx_blotter_reports_reviewed_by` (`reviewed_by`);

@@ -91,11 +91,12 @@ declare(strict_types=1);
         </article>
 
         <section class="card form-card">
-          <h2>What you reported</h2>
-          <p class="desc">This is the information recorded when you filed the report.</p>
+          <h2>Report information</h2>
+          <p class="desc">This is the information recorded for this blotter report.</p>
 
           <div class="detail-grid">
             <div><span>Filed by</span><strong><?= $esc($report['filed_by']) ?></strong></div>
+            <div><span>Person reported</span><strong><?= $esc($report['reported_name'] ?? '—') ?></strong></div>
             <div><span>Address</span><strong><?= $esc($report['address_line']) ?></strong></div>
             <div><span>Status</span><strong><?= $esc($report['status_label']) ?></strong></div>
             <div><span>Last updated</span><strong><?= $esc($updatedDate) ?></strong></div>

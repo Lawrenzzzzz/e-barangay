@@ -63,6 +63,15 @@ declare(strict_types=1);
     <!-- Main column -->
     <main class="col-main">
 
+      <?php if ($documentRequestBlocked): ?>
+        <section class="card form-card">
+          <h2>Document requests are unavailable</h2>
+          <p class="desc">You have an unresolved blotter report filed against you. Resolve it with the barangay before requesting a document.</p>
+          <div class="form-foot">
+            <a href="<?= url('dashboard') ?>" class="btn-primary">Back to dashboard</a>
+          </div>
+        </section>
+      <?php else: ?>
       <div>
         <!-- Pick a document -->
         <div class="doc-picker">
@@ -113,6 +122,7 @@ declare(strict_types=1);
           </form>
         </section>
       </div>
+      <?php endif; ?>
     </main>
 
     <!-- Side column -->

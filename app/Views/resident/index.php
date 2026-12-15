@@ -84,6 +84,40 @@ declare(strict_types=1);
         </div>
       </section>
 
+      <?php if ($homeBlotterAgainstStats['unresolved'] > 0): ?>
+        <section class="card form-card">
+          <h2>Document requests paused</h2>
+          <p class="desc">You have <?= $homeBlotterAgainstStats['unresolved'] ?> unresolved blotter report<?= $homeBlotterAgainstStats['unresolved'] === 1 ? '' : 's' ?>. Document requests become available once every report against you is resolved.</p>
+          <div class="form-foot">
+            <a href="<?= url('documents') ?>" class="link">View documents</a>
+          </div>
+        </section>
+      <?php endif; ?>
+
+      <section id="blotter-against">
+        <div class="section-head">
+          <h2>Reports against you</h2>
+          <span class="hint"><?= $homeBlotterAgainstStats['total'] ?> total</span>
+        </div>
+        <div class="req-list">
+          <?php if ($homeBlotterAgainst): ?>
+            <?php foreach ($homeBlotterAgainst as $againstReport): ?>
+              <article class="card req">
+                <span class="chip <?= $esc($againstReport['status_tone']) ?>">B</span>
+                <div class="req-body">
+                  <h3><?= $esc($againstReport['subject']) ?> <span class="badge <?= $esc($againstReport['status_tone']) ?>"><?= $esc($againstReport['status_label']) ?></span></h3>
+                  <p class="ref">Ref <?= $esc($againstReport['reference_no']) ?> · Filed by <?= $esc($againstReport['filed_by']) ?> · <?= $esc(date('M j, Y', strtotime($againstReport['created_at']))) ?></p>
+                  <p class="req-note"><?= $esc($againstReport['status'] === 'resolved' ? 'Resolved' : 'Awaiting resolution') ?></p>
+                </div>
+                <a class="link" href="<?= url('blotter-report') ?>?ref=<?= urlencode($againstReport['reference_no']) ?>">View report <span class="arrow">→</span></a>
+              </article>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <p class="empty">No blotter reports have been filed against you.</p>
+          <?php endif; ?>
+        </div>
+      </section>
+
       <section id="documents">
         <div class="section-head">
           <h2>Request a document</h2>

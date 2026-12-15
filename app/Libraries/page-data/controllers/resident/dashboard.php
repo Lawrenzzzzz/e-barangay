@@ -10,6 +10,8 @@ $announcements = list_announcements(2);
 $homeRequests = list_document_requests((int) current_user_id(), null, 5);
 $homeStats = document_request_stats((int) current_user_id());
 $homeBlotterStats = blotter_stats((int) current_user_id());
+$homeBlotterAgainst = list_blotter_reports_against((int) current_user_id(), null, 5);
+$homeBlotterAgainstStats = blotter_stats_against((int) current_user_id());
 $homeChipLetters = ['clearance' => 'C', 'indigency' => 'I', 'residency' => 'R'];
 $homeChipClasses = ['clearance' => 'blue', 'indigency' => 'green', 'residency' => 'amber'];
 $homeRequestNotes = [

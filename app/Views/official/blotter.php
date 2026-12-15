@@ -156,7 +156,7 @@ declare(strict_types=1);
           <h6 class="mb-0 fw-bold">Blotter Log</h6>
           <form class="search-box" method="get" action="<?= url('official/blotter') ?>" role="search">
             <i class="bi bi-search"></i>
-            <input type="search" name="q" value="<?= $esc($blotterSearch) ?>" placeholder="Search case no., complainant, or subject..." aria-label="Search blotter reports">
+            <input type="search" name="q" value="<?= $esc($blotterSearch) ?>" placeholder="Search case no., complainant, reported person, or subject..." aria-label="Search blotter reports">
           </form>
         </div>
         
@@ -167,6 +167,7 @@ declare(strict_types=1);
                 <th>Case No.</th>
                 <th>Date</th>
                 <th>Complainant</th>
+                <th>Person reported</th>
                 <th>Nature</th>
                 <th>Purok</th>
                 <th>Status</th>
@@ -183,6 +184,9 @@ declare(strict_types=1);
                         <span class="resident-avatar"><?= $esc($report['initial']) ?></span>
                         <div class="fw-semibold"><?= $esc($report['filed_by']) ?></div>
                       </div>
+                    </td>
+                    <td>
+                      <div class="fw-semibold"><?= $esc($report['reported_name'] ?? '—') ?></div>
                     </td>
                     <td>
                       <div class="fw-semibold"><?= $esc($report['subject']) ?></div>
@@ -208,7 +212,7 @@ declare(strict_types=1);
                 <?php endforeach; ?>
               <?php endif; ?>
               <tr data-blotter-empty<?= $blotterReports ? ' style="display: none;"' : '' ?>>
-                <td colspan="6" class="text-center text-muted py-4">
+                <td colspan="7" class="text-center text-muted py-4">
                   <?= $blotterSearch !== '' ? 'No blotter reports match your search.' : 'No blotter reports found.' ?>
                 </td>
               </tr>

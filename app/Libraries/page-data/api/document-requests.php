@@ -17,6 +17,7 @@ try {
             'requests' => $requests,
             'count' => count($requests),
             'stats' => document_request_stats($userId),
+            'document_requests_blocked' => resident_has_unresolved_blotter($userId),
         ]);
     }
 

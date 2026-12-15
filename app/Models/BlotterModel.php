@@ -63,6 +63,9 @@ public function blotter_report_details(array $row): array
         'id' => (int) $row['id'],
         'reference_no' => (string) $row['reference_no'],
         'filed_by' => (string) $row['filed_by'],
+        'reported_user_id' => $row['reported_user_id'] !== null ? (int) $row['reported_user_id'] : null,
+        'reported_resident_id' => $row['reported_resident_id'] !== null ? (int) $row['reported_resident_id'] : null,
+        'reported_name' => $row['reported_name'] !== null ? trim((string) $row['reported_name']) : null,
         'address_line' => (string) $row['address_line'],
         'subject' => (string) $row['subject'],
         'details' => (string) $row['details'],
@@ -95,9 +98,11 @@ public function blotter_report_by_reference(int $userId, string $reference): ?ar
     }
 
     $statement = db()->prepare(
-        "SELECT * FROM blotter_reports WHERE user_id = ? AND reference_no = ? LIMIT 1"
+        "SELECT * FROM blotter_reports
+         WHERE (user_id = ? OR reported_user_id = ?) AND reference_no = ?
+         LIMIT 1"
     );
-    $statement->execute([$userId, $reference]);
+    $statement->execute([$userId, $userId, $reference]);
     $row = $statement->fetch();
 
     return $row ? blotter_report_details($row) : null;
@@ -146,6 +151,66 @@ public function blotter_stats(int $userId): array
     ];
 }
 
+public function list_blotter_reports_against(int $reportedUserId, ?string $search = null, int $limit = 50): array
+{
+    $limit = max(1, min($limit, 100));
+    $sql = "SELECT * FROM blotter_reports WHERE reported_user_id = ?";
+    $params = [$reportedUserId];
+
+    $search = trim((string) $search);
+    if ($search !== '') {
+        $sql .= " AND (reference_no LIKE ? OR subject LIKE ? OR details LIKE ? OR filed_by LIKE ?)";
+        $like = '%' . $search . '%';
+        array_push($params, $like, $like, $like, $like);
+    }
+
+    $sql .= " ORDER BY created_at DESC, id DESC LIMIT " . $limit;
+
+    $statement = db()->prepare($sql);
+    $statement->execute($params);
+
+    return array_map('blotter_report_details', $statement->fetchAll());
+}
+
+public function blotter_stats_against(int $reportedUserId): array
+{
+    $statement = db()->prepare(
+        "SELECT
+            COUNT(*) AS total,
+            SUM(status <> 'resolved') AS unresolved,
+            SUM(status = 'resolved') AS resolved,
+            SUM(YEAR(created_at) = YEAR(NOW())) AS this_year
+         FROM blotter_reports
+         WHERE reported_user_id = ?"
+    );
+    $statement->execute([$reportedUserId]);
+    $row = $statement->fetch() ?: [];
+
+    return [
+        'total' => (int) ($row['total'] ?? 0),
+        'unresolved' => (int) ($row['unresolved'] ?? 0),
+        'resolved' => (int) ($row['resolved'] ?? 0),
+        'this_year' => (int) ($row['this_year'] ?? 0),
+    ];
+}
+
+public function resident_has_unresolved_blotter(int $userId): bool
+{
+    if ($userId < 1) {
+        return false;
+    }
+
+    $statement = db()->prepare(
+        "SELECT 1
+         FROM blotter_reports
+         WHERE reported_user_id = ? AND status <> 'resolved'
+         LIMIT 1"
+    );
+    $statement->execute([$userId]);
+
+    return $statement->fetchColumn() !== false;
+}
+
 public function official_blotter_badge_class(string $status): string
 {
     return match ($status) {
@@ -192,6 +257,7 @@ public function official_blotter_report_details(array $row): array
     $details['search_text'] = mb_strtolower(implode(' ', array_filter([
         $details['reference_no'],
         $details['filed_by'],
+        $details['reported_name'] ?? '',
         $details['subject'],
         $details['address_line'],
         $details['status_label'],
@@ -211,10 +277,10 @@ public function list_official_blotter_reports(?string $search = null, int $limit
 
     $search = trim((string) $search);
     if ($search !== '') {
-        $sql .= " AND (br.reference_no LIKE ? OR br.filed_by LIKE ? OR br.subject LIKE ?
-                       OR br.details LIKE ? OR br.address_line LIKE ?)";
+        $sql .= " AND (br.reference_no LIKE ? OR br.filed_by LIKE ? OR br.reported_name LIKE ?
+                       OR br.subject LIKE ? OR br.details LIKE ? OR br.address_line LIKE ?)";
         $like = '%' . $search . '%';
-        array_push($params, $like, $like, $like, $like, $like);
+        array_push($params, $like, $like, $like, $like, $like, $like);
     }
 
     $sql .= " ORDER BY br.created_at DESC, br.id DESC LIMIT " . $limit;
@@ -312,6 +378,14 @@ public function create_blotter_report(int $userId, array $input): array
         return ['ok' => false, 'status' => 422, 'error' => 'The description must be 1000 characters or fewer.'];
     }
 
+    $reportedUserId = (int) ($input['reported_user_id'] ?? 0);
+    if ($reportedUserId < 1) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Select the registered resident you are reporting.'];
+    }
+    if ($reportedUserId === $userId) {
+        return ['ok' => false, 'status' => 422, 'error' => 'You cannot file a blotter report against yourself.'];
+    }
+
     $pdo = db();
     $residentStatement = $pdo->prepare(
         "SELECT r.id, r.full_name, r.address_line, u.status AS account_status
@@ -330,6 +404,27 @@ public function create_blotter_report(int $userId, array $input): array
         return ['ok' => false, 'status' => 403, 'error' => 'Your account must be active to file a blotter report.'];
     }
 
+    $reportedStatement = $pdo->prepare(
+        "SELECT r.id AS resident_id, r.full_name, r.user_id
+         FROM residents r
+         JOIN users u ON u.id = r.user_id
+         JOIN roles ro ON ro.id = u.role_id
+         WHERE r.user_id = ?
+           AND u.deleted_at IS NULL
+           AND u.status = 'active'
+           AND ro.code = 'resident'
+           AND r.full_name IS NOT NULL
+           AND r.full_name <> ''
+         ORDER BY r.id ASC
+         LIMIT 1"
+    );
+    $reportedStatement->execute([$reportedUserId]);
+    $reported = $reportedStatement->fetch();
+
+    if (!$reported) {
+        return ['ok' => false, 'status' => 422, 'error' => 'The selected resident is not available for a blotter report.'];
+    }
+
     $recentStatement = $pdo->prepare(
         "SELECT COUNT(*) FROM blotter_reports
          WHERE user_id = ? AND created_at > (NOW() - INTERVAL 24 HOUR)"
@@ -344,8 +439,9 @@ public function create_blotter_report(int $userId, array $input): array
     try {
         $insert = $pdo->prepare(
             "INSERT INTO blotter_reports
-                (reference_no, user_id, resident_id, filed_by, address_line, subject, details, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
+                (reference_no, user_id, resident_id, reported_user_id, reported_resident_id, reported_name,
+                 filed_by, address_line, subject, details, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
         );
 
         $reference = '';
@@ -357,6 +453,9 @@ public function create_blotter_report(int $userId, array $input): array
                     $reference,
                     $userId,
                     (int) $resident['id'],
+                    (int) $reported['user_id'],
+                    (int) $reported['resident_id'],
+                    trim((string) $reported['full_name']),
                     (string) $resident['full_name'],
                     (string) $resident['address_line'],
                     $subject,

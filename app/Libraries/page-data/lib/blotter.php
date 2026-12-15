@@ -44,6 +44,21 @@ function blotter_stats(int $userId): array
     return (new \App\Models\BlotterModel())->blotter_stats(...func_get_args());
 }
 
+function list_blotter_reports_against(int $reportedUserId, ?string $search = null, int $limit = 50): array
+{
+    return (new \App\Models\BlotterModel())->list_blotter_reports_against(...func_get_args());
+}
+
+function blotter_stats_against(int $reportedUserId): array
+{
+    return (new \App\Models\BlotterModel())->blotter_stats_against(...func_get_args());
+}
+
+function resident_has_unresolved_blotter(int $userId): bool
+{
+    return (new \App\Models\BlotterModel())->resident_has_unresolved_blotter(...func_get_args());
+}
+
 function official_blotter_badge_class(string $status): string
 {
     return (new \App\Models\BlotterModel())->official_blotter_badge_class(...func_get_args());

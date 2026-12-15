@@ -638,6 +638,9 @@ public function create_document_request(int $userId, array $input): array
     if ((string) $resident['account_status'] !== 'active') {
         return ['ok' => false, 'status' => 403, 'error' => 'Your account must be active to request a document.'];
     }
+    if (resident_has_unresolved_blotter($userId)) {
+        return ['ok' => false, 'status' => 403, 'error' => 'Resolve the blotter report filed against you before requesting a document.'];
+    }
 
     $recentStatement = $pdo->prepare(
         "SELECT COUNT(*) FROM document_requests

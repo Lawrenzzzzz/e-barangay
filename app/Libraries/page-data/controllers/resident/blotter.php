@@ -7,6 +7,7 @@ require_once __DIR__ . '/context.php';
 extract(resident_page_context(), EXTR_SKIP);
 
 $blotterReports = list_blotter_reports((int) current_user_id(), null, 5);
+$blotterResidents = list_residents_for_blotter((int) current_user_id());
 $blotterExcerpt = static function (string $text, int $limit = 140): string {
     $length = function_exists('mb_strlen') ? mb_strlen($text) : strlen($text);
     if ($length <= $limit) {

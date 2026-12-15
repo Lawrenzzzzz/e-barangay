@@ -7,6 +7,7 @@ require_once __DIR__ . '/context.php';
 extract(resident_page_context(), EXTR_SKIP);
 
 $documentTypes = document_types();
+$documentRequestBlocked = resident_has_unresolved_blotter((int) current_user_id());
 $selectedCode = strtolower(trim((string) ($_GET['type'] ?? '')));
 $selectedType = $documentTypes[0] ?? null;
 foreach ($documentTypes as $documentType) {

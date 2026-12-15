@@ -119,6 +119,40 @@ public function list_residents_for_report(): array
     return $rows;
 }
 
+public function list_residents_for_blotter(int $excludeUserId = 0, int $limit = 500): array
+{
+    $limit = max(1, min($limit, 500));
+    $statement = db()->prepare(
+        "SELECT r.id AS resident_id, r.user_id, r.resident_code, r.full_name
+         FROM residents r
+         JOIN (SELECT user_id, MIN(id) AS resident_id FROM residents GROUP BY user_id) first_resident
+           ON first_resident.user_id = r.user_id AND first_resident.resident_id = r.id
+         JOIN users u ON u.id = r.user_id
+         JOIN roles ro ON ro.id = u.role_id
+         WHERE u.deleted_at IS NULL
+           AND u.status = 'active'
+           AND ro.code = 'resident'
+           AND r.full_name IS NOT NULL
+           AND r.full_name <> ''
+           AND (? = 0 OR r.user_id <> ?)
+         ORDER BY r.full_name ASC, r.id ASC
+         LIMIT " . $limit
+    );
+    $statement->execute([$excludeUserId, $excludeUserId]);
+
+    $rows = [];
+    foreach ($statement->fetchAll() as $row) {
+        $rows[] = [
+            'resident_id' => (int) $row['resident_id'],
+            'user_id' => (int) $row['user_id'],
+            'resident_code' => (string) $row['resident_code'],
+            'full_name' => trim((string) $row['full_name']),
+        ];
+    }
+
+    return $rows;
+}
+
 public function official_barangay_chairman_name(string $fallback = ''): string
 {
     $profile = barangay_profile_record();
