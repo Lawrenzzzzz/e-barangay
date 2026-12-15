@@ -1033,6 +1033,141 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   Terms consent + Terms of Service page
+   -------------------------------------------------------------------------- */
+
+.consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.consent-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--green-700);
+}
+
+.consent-check span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.consent-check a {
+  color: var(--green-700);
+  font-weight: 700;
+}
+
+.consent-check a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.terms-shell {
+  width: min(100% - 32px, 840px);
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.terms-header {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  padding: clamp(28px, 6vw, 56px);
+  box-shadow: var(--shadow-md);
+}
+
+.terms-brand {
+  display: inline-flex;
+  margin-bottom: 32px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.terms-brand .brand-mark {
+  background: var(--green-800);
+}
+
+.terms-header h1 {
+  margin-top: 18px;
+  font: 600 clamp(2rem, 5vw, 3.25rem)/1.08 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.terms-header > p:not(.eyebrow, .terms-updated) {
+  max-width: 650px;
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+
+.terms-updated {
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.terms-content {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.terms-content section + section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.terms-content h2 {
+  margin-bottom: 10px;
+  font: 600 1.3rem/1.25 var(--font-display);
+  color: var(--ink);
+}
+
+.terms-content p,
+.terms-content li {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.terms-content p + p {
+  margin-top: 12px;
+}
+
+.terms-content ul {
+  margin: 12px 0 0;
+  padding-left: 22px;
+}
+
+.terms-content li + li {
+  margin-top: 6px;
+}
+
+.terms-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 640px) {
+  .terms-shell {
+    width: min(100% - 24px, 840px);
+    padding: 24px 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Motion
    -------------------------------------------------------------------------- */
 

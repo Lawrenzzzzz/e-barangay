@@ -191,6 +191,7 @@ public function register_account(array $input): array
     $residentType = strtolower(trim((string) ($input['residentType'] ?? '')));
     $password = (string) ($input['password'] ?? '');
     $emailProof = trim((string) ($input['emailProof'] ?? ''));
+    $termsAccepted = filter_var($input['termsAccepted'] ?? false, FILTER_VALIDATE_BOOL);
     $phone = normalize_phone((string) ($input['phone'] ?? ''));
 
     if (strlen($fullName) < 2 || strlen($fullName) > 150 || !preg_match("/^[\p{L}\s.'-]+$/u", $fullName)) {
@@ -214,6 +215,9 @@ public function register_account(array $input): array
     }
     if ($emailProof === '') {
         return ['ok' => false, 'status' => 422, 'error' => 'Verify your email address before creating your account.'];
+    }
+    if (!$termsAccepted) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Read and accept the Terms of Service to create your account.'];
     }
 
     $pdo = db();

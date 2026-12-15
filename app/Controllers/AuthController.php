@@ -19,6 +19,11 @@ class AuthController extends LegacyController
         return $this->renderPage('auth/signup', 'auth/page');
     }
 
+    public function termsOfService(): string
+    {
+        return $this->renderPage('auth/terms-of-service');
+    }
+
     public function resetPassword(): string
     {
         return $this->renderPage('auth/reset-password', 'auth/page');

@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'AuthController::index');
 $routes->get('login', 'AuthController::login');
 $routes->get('signup', 'AuthController::signup');
+$routes->get('terms-of-service', 'AuthController::termsOfService');
 $routes->get('reset-password', 'AuthController::resetPassword');
 
 $routes->get('onboarding', 'OnboardingController::index');

@@ -501,6 +501,9 @@
       if (!rt) {
         return fail("Select whether you are a parent or child.");
       }
+      if (!form.elements.termsAccepted.checked) {
+        return fail("Read and accept the Terms of Service to continue.");
+      }
       if (verifiedEmail !== em || !emailProof) {
         openEmail();
         return fail("Please verify your email address first.");
@@ -518,6 +521,7 @@
             householdNumber: f("householdNumber"),
             password: pw,
             emailProof,
+            termsAccepted: form.elements.termsAccepted.checked,
           },
         });
         lastKind = "signup";

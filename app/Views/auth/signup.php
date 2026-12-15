@@ -177,6 +177,11 @@ declare(strict_types=1);
                         </div>
                     </div>
 
+                    <label class="consent-check" data-modes="signup">
+                        <input type="checkbox" name="termsAccepted" value="true" required>
+                        <span>I have read and agree to the <a href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Terms of Service</a>.</span>
+                    </label>
+
                     <p class="err hidden" role="alert" id="a-err"></p>
 
                     <button type="submit" class="btn btn-primary btn-full btn-lg-form" id="a-submit"></button>
