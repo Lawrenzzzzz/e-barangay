@@ -14,7 +14,6 @@
                 value="<?= $esc($values['first_name'] ?? '') ?>"
                 autocomplete="given-name"
                 maxlength="80"
-                placeholder="Juan"
                 required
                 <?= ! empty($errors['first_name']) ? 'aria-invalid="true"' : '' ?>
             >
@@ -49,7 +48,6 @@
                 value="<?= $esc($values['last_name'] ?? '') ?>"
                 autocomplete="family-name"
                 maxlength="80"
-                placeholder="Dela Cruz"
                 required
                 <?= ! empty($errors['last_name']) ? 'aria-invalid="true"' : '' ?>
             >
