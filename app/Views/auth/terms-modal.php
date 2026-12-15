@@ -13,9 +13,10 @@
                 </svg>
             </div>
             <h2 id="terms-modal-title">Terms and Service</h2>
+            <p>Scroll to the bottom to enable “Agree and Continue”.</p>
         </header>
 
-        <div class="terms-modal-content">
+        <div class="terms-modal-content" id="terms-modal-content">
             <section>
                 <h3>1. Acceptance of these terms</h3>
                 <p>By creating an account or using the e-Barangay Bucana portal, you agree to these Terms and Service and all applicable laws and barangay policies. If you do not agree, do not create an account or use the portal.</p>
@@ -63,7 +64,7 @@
 
             <section>
                 <h3>10. Changes to these terms</h3>
-                <p>These terms may be updated to reflect changes in the portal, services, or applicable law. The effective date shown in this modal identifies the current version. Continued use of the portal after an update means that you accept the revised terms.</p>
+                <p>These terms may be updated to reflect changes in the portal, services, or applicable law. Continued use of the portal after an update means that you accept the revised terms.</p>
             </section>
 
             <section>
@@ -74,7 +75,7 @@
 
         <div class="terms-modal-actions">
             <button class="btn btn-outline" type="button" data-terms-close>Close</button>
-            <button class="btn btn-primary" type="button" data-terms-accept>Agree and Continue</button>
+            <button class="btn btn-primary" type="button" data-terms-accept disabled>Agree and Continue</button>
         </div>
     </div>
 </div>

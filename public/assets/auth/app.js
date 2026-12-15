@@ -552,24 +552,51 @@
   const termsModal = $("#terms-modal");
   if (termsModal) {
     const termsCheckbox = $("#terms-accepted");
-    const openTerms = () => {
+    const termsContent = $("#terms-modal-content");
+    const agreeButton = $("[data-terms-accept]", termsModal);
+    let awaitingAcceptance = false;
+
+    const syncAgreeButton = () => {
+      if (!agreeButton || !termsContent) return;
+      const reachedBottom =
+        termsContent.scrollHeight - termsContent.scrollTop - termsContent.clientHeight <= 4;
+      agreeButton.disabled = !reachedBottom;
+    };
+    const openTerms = (requiresAcceptance = false) => {
+      awaitingAcceptance = requiresAcceptance;
       termsModal.classList.add("open");
       termsModal.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      if (termsContent) termsContent.scrollTop = 0;
+      syncAgreeButton();
+      requestAnimationFrame(syncAgreeButton);
       $("[data-terms-close]", termsModal)?.focus();
     };
     const closeTerms = () => {
+      if (awaitingAcceptance && termsCheckbox) termsCheckbox.checked = false;
+      awaitingAcceptance = false;
       termsModal.classList.remove("open");
       termsModal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
     };
+
     $$('[data-open-terms]').forEach((button) => {
-      button.onclick = openTerms;
+      button.onclick = () => openTerms();
     });
     $$("[data-terms-close]", termsModal).forEach((button) => {
       button.onclick = closeTerms;
     });
-    $("[data-terms-accept]", termsModal).onclick = () => {
+    termsContent?.addEventListener("scroll", syncAgreeButton);
+    termsCheckbox?.addEventListener("change", () => {
+      if (termsCheckbox.checked) {
+        openTerms(true);
+      } else if (termsModal.classList.contains("open")) {
+        closeTerms();
+      }
+    });
+    agreeButton.onclick = () => {
+      if (agreeButton.disabled) return;
+      awaitingAcceptance = false;
       if (termsCheckbox) termsCheckbox.checked = true;
       closeTerms();
     };

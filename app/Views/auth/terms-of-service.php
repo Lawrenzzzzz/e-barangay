@@ -92,7 +92,7 @@ declare(strict_types=1);
 
         <section>
             <h2>10. Changes to these terms</h2>
-            <p>These terms may be updated to reflect changes in the portal, services, or applicable law. The effective date on this page identifies the current version. Continued use of the portal after an update means that you accept the revised terms.</p>
+            <p>These terms may be updated to reflect changes in the portal, services, or applicable law. Continued use of the portal after an update means that you accept the revised terms.</p>
         </section>
 
         <section>
