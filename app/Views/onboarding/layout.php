@@ -10,12 +10,31 @@ $heading = $heading ?? '';
 $sub = $sub ?? '';
 $step = isset($step) ? (int) $step : 1;
 $hideSteps = $hideSteps ?? false;
-$steps = [
+$includeHousehold = $includeHousehold ?? false;
+$allSteps = [
     1 => ['label' => 'Name', 'path' => 'onboarding/name'],
-    2 => ['label' => 'Details', 'path' => 'onboarding/details'],
-    3 => ['label' => 'Review', 'path' => 'onboarding/review'],
+    2 => ['label' => 'Household', 'path' => 'onboarding/household'],
+    3 => ['label' => 'Details', 'path' => 'onboarding/details'],
+    4 => ['label' => 'Review', 'path' => 'onboarding/review'],
 ];
-$eyebrow = $eyebrow ?? ('Step ' . $step . ' of 3 — ' . ($steps[$step]['label'] ?? ''));
+$steps = $includeHousehold ? $allSteps : [1 => $allSteps[1], 3 => $allSteps[3], 4 => $allSteps[4]];
+$currentOrdinal = 1;
+$currentLabel = reset($steps)['label'] ?? '';
+$ordinal = 0;
+foreach ($steps as $stepNumber => $stepItem) {
+    $ordinal++;
+    if ($stepNumber === $step) {
+        $currentOrdinal = $ordinal;
+        $currentLabel = $stepItem['label'];
+        break;
+    }
+    if ($stepNumber > $step) {
+        $currentOrdinal = max(1, $ordinal - 1);
+        $currentLabel = array_values($steps)[$currentOrdinal - 1]['label'] ?? $currentLabel;
+        break;
+    }
+}
+$eyebrow = $eyebrow ?? ('Step ' . $currentOrdinal . ' of ' . count($steps) . ' — ' . $currentLabel);
 ?>
 <!doctype html>
 <html lang="en">
@@ -141,8 +160,10 @@ $eyebrow = $eyebrow ?? ('Step ' . $step . ' of 3 — ' . ($steps[$step]['label']
 
                 <?php if (! $hideSteps): ?>
                     <ol class="onboarding-steps" aria-label="Profile setup steps">
+                        <?php $position = 0; ?>
                         <?php foreach ($steps as $number => $item): ?>
                             <?php
+                            $position++;
                             $state = $number < $step ? 'done' : ($number === $step ? 'current' : 'upcoming');
                             $isCurrent = $number === $step;
                             ?>
@@ -150,12 +171,12 @@ $eyebrow = $eyebrow ?? ('Step ' . $step . ' of 3 — ' . ($steps[$step]['label']
                                 <?php if ($number < $step): ?>
                                     <a class="onboarding-step-link" href="<?= url($item['path']) ?>">
                                         <span class="onboarding-step-bar"></span>
-                                        <span class="onboarding-step-label"><span class="onboarding-step-no"><?= $number ?></span><?= $esc($item['label']) ?></span>
+                                        <span class="onboarding-step-label"><span class="onboarding-step-no"><?= $position ?></span><?= $esc($item['label']) ?></span>
                                     </a>
                                 <?php else: ?>
                                     <span class="onboarding-step-link">
                                         <span class="onboarding-step-bar"></span>
-                                        <span class="onboarding-step-label"><span class="onboarding-step-no"><?= $number ?></span><?= $esc($item['label']) ?></span>
+                                        <span class="onboarding-step-label"><span class="onboarding-step-no"><?= $position ?></span><?= $esc($item['label']) ?></span>
                                     </span>
                                 <?php endif; ?>
                             </li>

@@ -397,6 +397,125 @@ public function household_parent(string $householdNumber): ?array
     return $parent;
 }
 
+public function resolve_household_link(string $householdNumber, string $parentName, int $excludeUserId = 0): array
+{
+    $householdNumber = trim($householdNumber);
+    $parentName = trim($parentName);
+
+    if ($householdNumber === '' && $parentName === '') {
+        return ['ok' => true, 'parent' => null];
+    }
+
+    if ($householdNumber !== '') {
+        if (strlen($householdNumber) > 40) {
+            return ['ok' => false, 'status' => 422, 'error' => 'Household number is too long.'];
+        }
+
+        $parent = $this->household_parent($householdNumber);
+        if ($parent === null) {
+            return [
+                'ok' => false,
+                'status' => 422,
+                'error' => 'No registered parent was found for household number ' . $householdNumber . '.',
+            ];
+        }
+
+        return ['ok' => true, 'parent' => $parent];
+    }
+
+    if (mb_strlen($parentName) > 150) {
+        return ['ok' => false, 'status' => 422, 'error' => 'Enter a valid parent name.'];
+    }
+
+    return $this->find_household_parent_by_name($parentName, $excludeUserId);
+}
+
+public function find_household_parent_by_name(string $parentName, int $excludeUserId = 0): array
+{
+    $name = trim(preg_replace('/\s+/', ' ', $parentName) ?? $parentName);
+    if ($name === '') {
+        return ['ok' => false, 'status' => 422, 'error' => "Enter your parent's name."];
+    }
+
+    $residentTypeColumn = $this->resident_type_column_exists();
+    $residentTypeSelect = $residentTypeColumn ? 'r.resident_type' : 'NULL AS resident_type';
+    $parentOrder = $residentTypeColumn
+        ? "CASE WHEN r.resident_type = 'parent' THEN 0 ELSE 1 END, "
+        : '';
+    $typeFilter = $residentTypeColumn
+        ? " AND (r.resident_type = 'parent' OR r.resident_type IS NULL) "
+        : '';
+
+    $params = [];
+    $excludeSql = '';
+    if ($excludeUserId > 0) {
+        $excludeSql = ' AND r.user_id <> ? ';
+        $params[] = $excludeUserId;
+    }
+
+    $like = '%' . $name . '%';
+    array_push($params, $like, $like);
+
+    $statement = db()->prepare(
+        "SELECT r.id, r.user_id, r.resident_code, r.full_name, r.household_number,
+                {$residentTypeSelect}, r.address_line, r.created_at, u.email, u.phone
+         FROM residents r
+         JOIN users u ON u.id = r.user_id
+         WHERE u.deleted_at IS NULL
+           AND r.household_number IS NOT NULL
+           AND TRIM(r.household_number) <> ''
+           {$excludeSql}
+           {$typeFilter}
+           AND (
+               LOWER(r.full_name) LIKE LOWER(?)
+               OR LOWER(CONCAT_WS(' ', r.first_name, r.last_name)) LIKE LOWER(?)
+           )
+         ORDER BY {$parentOrder}r.created_at ASC, r.id ASC
+         LIMIT 10"
+    );
+    $statement->execute($params);
+    $rows = $statement->fetchAll();
+
+    if ($rows === []) {
+        return [
+            'ok' => false,
+            'status' => 422,
+            'error' => 'No registered parent was found with that name.',
+        ];
+    }
+
+    $normalizeName = static function (array $row): string {
+        $fullName = preg_replace('/\s+/', ' ', trim((string) ($row['full_name'] ?? ''))) ?? '';
+        return mb_strtolower($fullName);
+    };
+    $needle = mb_strtolower($name);
+    $exactMatches = array_values(array_filter(
+        $rows,
+        static fn (array $row): bool => $normalizeName($row) === $needle
+    ));
+    $matches = $exactMatches !== [] ? $exactMatches : $rows;
+
+    if (count($matches) > 1) {
+        return [
+            'ok' => false,
+            'status' => 422,
+            'error' => 'Multiple residents match that parent name. Enter the household number instead.',
+        ];
+    }
+
+    $householdNumber = trim((string) ($matches[0]['household_number'] ?? ''));
+    $parent = $this->household_parent($householdNumber);
+    if ($parent === null) {
+        return [
+            'ok' => false,
+            'status' => 422,
+            'error' => 'No registered parent was found with that name.',
+        ];
+    }
+
+    return ['ok' => true, 'parent' => $parent];
+}
+
 public function resident_type_column_exists(): bool
 {
     if (self::$residentTypeColumnExists !== null) {
@@ -585,10 +704,11 @@ public function resident_profile_record(int $userId): ?array
         return null;
     }
 
+    $residentTypeSelect = $this->resident_type_column_exists() ? 'r.resident_type' : 'NULL AS resident_type';
     $statement = db()->prepare(
         "SELECT r.id, r.first_name, r.middle_name, r.last_name, r.suffix, r.full_name,
                 r.birth_date, r.sex, r.civil_status, r.profile_completed_at,
-                r.resident_code, r.household_number, r.address_line,
+                r.resident_code, r.household_number, {$residentTypeSelect}, r.address_line,
                 u.email, u.account_type
          FROM residents r
          JOIN users u ON u.id = r.user_id
@@ -642,6 +762,7 @@ public function resident_profile_payload(int $userId): array
                 'civil_status' => '',
                 'resident_code' => resident_code_for_user($userId),
                 'household_number' => '',
+                'resident_type' => '',
                 'address_line' => '',
                 'email' => (string) ($account['email'] ?? ''),
             ],
@@ -660,6 +781,7 @@ public function resident_profile_payload(int $userId): array
             'civil_status' => (string) ($record['civil_status'] ?? ''),
             'resident_code' => (string) ($record['resident_code'] ?? ''),
             'household_number' => $record['household_number'] !== null ? (string) $record['household_number'] : '',
+            'resident_type' => (string) ($record['resident_type'] ?? ''),
             'address_line' => (string) ($record['address_line'] ?? ''),
             'email' => (string) ($record['email'] ?? ''),
         ],
@@ -723,6 +845,21 @@ public function save_resident_profile(int $userId, array $input): array
         return ['ok' => false, 'status' => 422, 'error' => 'Select your civil status.'];
     }
 
+    $householdNumber = trim((string) ($input['household_number'] ?? ''));
+    $parentName = trim((string) ($input['parent_name'] ?? ''));
+    $householdLink = $this->resolve_household_link($householdNumber, $parentName, $userId);
+    if (($householdLink['ok'] ?? false) !== true) {
+        return [
+            'ok' => false,
+            'status' => (int) ($householdLink['status'] ?? 422),
+            'error' => (string) ($householdLink['error'] ?? 'Unable to link your parent household.'),
+        ];
+    }
+
+    $linkedParent = is_array($householdLink['parent'] ?? null) ? $householdLink['parent'] : null;
+    $linkedHousehold = $linkedParent !== null ? trim((string) ($linkedParent['household_number'] ?? '')) : '';
+    $linkedAddress = $linkedParent !== null ? trim((string) ($linkedParent['address_line'] ?? '')) : '';
+
     $fullName = $firstName;
     if ($middleName !== '') {
         $fullName .= ' ' . $middleName;
@@ -737,7 +874,7 @@ public function save_resident_profile(int $userId, array $input): array
             "INSERT INTO residents
                 (user_id, resident_code, full_name, first_name, middle_name, last_name, suffix,
                  household_number, address_line, birth_date, sex, civil_status, profile_completed_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, NULL, '', ?, ?, ?, NOW())"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())"
         );
         $statement->execute([
             $userId,
@@ -747,9 +884,38 @@ public function save_resident_profile(int $userId, array $input): array
             $middleName !== '' ? $middleName : null,
             $lastName,
             $suffix !== '' ? $suffix : null,
+            $linkedHousehold !== '' ? $linkedHousehold : null,
+            $linkedAddress,
             $birthDate,
             $sex,
             $civilStatus,
+        ]);
+        $residentId = (int) db()->lastInsertId();
+        if ($linkedParent !== null && $this->resident_type_column_exists()) {
+            db()->prepare("UPDATE residents SET resident_type = 'child' WHERE id = ?")
+                ->execute([$residentId]);
+        }
+    } elseif ($linkedParent !== null) {
+        $residentTypeSql = $this->resident_type_column_exists() ? ", resident_type = 'child'" : '';
+        $statement = db()->prepare(
+            "UPDATE residents
+             SET first_name = ?, middle_name = ?, last_name = ?, suffix = ?, full_name = ?,
+                 birth_date = ?, sex = ?, civil_status = ?, household_number = ?, address_line = ?,
+                 profile_completed_at = NOW(){$residentTypeSql}
+             WHERE user_id = ?"
+        );
+        $statement->execute([
+            $firstName,
+            $middleName !== '' ? $middleName : null,
+            $lastName,
+            $suffix !== '' ? $suffix : null,
+            $fullName,
+            $birthDate,
+            $sex,
+            $civilStatus,
+            $linkedHousehold,
+            $linkedAddress,
+            $userId,
         ]);
     } else {
         $statement = db()->prepare(

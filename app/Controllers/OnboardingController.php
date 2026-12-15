@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ResidentModel;
 use DateTimeImmutable;
 
 class OnboardingController extends LegacyController
@@ -9,22 +10,15 @@ class OnboardingController extends LegacyController
     public function index(): string
     {
         [, $userId] = $this->requireOnboardingAccount();
-        $draft = $this->draftFor($userId);
-        $step = (int) ($draft['step'] ?? 1);
-
-        if ($step >= 3) {
-            eb_redirect('onboarding/review');
-        }
-        if ($step === 2) {
-            eb_redirect('onboarding/details');
-        }
-        eb_redirect('onboarding/name');
+        $this->redirectToCurrentStep($this->draftFor($userId));
+        return '';
     }
 
     public function name(): string
     {
         [$account, $userId] = $this->requireOnboardingAccount();
         $draft = $this->draftFor($userId);
+        $includeHousehold = $this->householdStepEnabled($draft);
         $values = $draft;
         $errors = [];
         $formError = '';
@@ -50,9 +44,10 @@ class OnboardingController extends LegacyController
                 );
 
                 if ($errors === []) {
-                    $draft = array_merge($draft, $posted, ['step' => 2]);
+                    $nextStep = $includeHousehold ? 2 : 3;
+                    $draft = array_merge($draft, $posted, ['step' => $nextStep]);
                     $this->storeDraft($userId, $draft);
-                    eb_redirect('onboarding/details');
+                    eb_redirect($includeHousehold ? 'onboarding/household' : 'onboarding/details');
                 }
             }
         }
@@ -60,8 +55,70 @@ class OnboardingController extends LegacyController
         return $this->renderOnboarding('onboarding/name', $account, $userId, [
             'title' => 'Your name',
             'step' => 1,
+            'includeHousehold' => $includeHousehold,
             'heading' => "What's your legal name?",
             'sub' => 'Use the name on your valid ID so your barangay records stay accurate. You can review it on the last step.',
+            'values' => $values,
+            'errors' => $errors,
+            'formError' => $formError,
+        ]);
+    }
+
+    public function household(): string
+    {
+        [$account, $userId] = $this->requireOnboardingAccount();
+        $draft = $this->draftFor($userId);
+        $includeHousehold = $this->householdStepEnabled($draft);
+
+        if (! $includeHousehold) {
+            $this->redirectToCurrentStep($draft);
+        }
+        if ((int) ($draft['step'] ?? 1) < 2) {
+            eb_redirect('onboarding/name');
+        }
+
+        $values = $draft;
+        $errors = [];
+        $formError = '';
+
+        if ($this->isPost()) {
+            $householdNumber = $this->postText('household_number');
+            $parentName = $this->postText('parent_name');
+            $values = array_merge($draft, [
+                'household_number' => $householdNumber,
+                'parent_name' => $parentName,
+            ]);
+
+            if (! $this->verifyFormCsrf()) {
+                http_response_code(419);
+                $formError = 'Your session has expired. Refresh the page and try again.';
+            } else {
+                $resolved = (new ResidentModel())->resolve_household_link($householdNumber, $parentName, $userId);
+                if (($resolved['ok'] ?? false) !== true) {
+                    $message = (string) ($resolved['error'] ?? 'Unable to link your parent household.');
+                    if ($householdNumber !== '') {
+                        $errors['household_number'] = $message;
+                    } else {
+                        $errors['parent_name'] = $message;
+                    }
+                } else {
+                    $draft = array_merge($draft, [
+                        'household_number' => $householdNumber,
+                        'parent_name' => $parentName,
+                        'step' => 3,
+                    ]);
+                    $this->storeDraft($userId, $draft);
+                    eb_redirect('onboarding/details');
+                }
+            }
+        }
+
+        return $this->renderOnboarding('onboarding/household', $account, $userId, [
+            'title' => 'Household',
+            'step' => 2,
+            'includeHousehold' => true,
+            'heading' => "Link to your parent's household",
+            'sub' => "Optional. Enter your parent's household number or full name so your name appears under their household. Leave both blank if you're not sure.",
             'values' => $values,
             'errors' => $errors,
             'formError' => $formError,
@@ -72,8 +129,13 @@ class OnboardingController extends LegacyController
     {
         [$account, $userId] = $this->requireOnboardingAccount();
         $draft = $this->draftFor($userId);
-        if ((int) ($draft['step'] ?? 1) < 2) {
+        $includeHousehold = $this->householdStepEnabled($draft);
+        $step = (int) ($draft['step'] ?? 1);
+        if ($step < 2) {
             eb_redirect('onboarding/name');
+        }
+        if ($includeHousehold && $step < 3) {
+            eb_redirect('onboarding/household');
         }
 
         $values = $draft;
@@ -122,7 +184,7 @@ class OnboardingController extends LegacyController
                         'birth_date' => $normalizedBirthDate,
                         'sex' => $sex,
                         'civil_status' => $civilStatus,
-                        'step' => 3,
+                        'step' => 4,
                     ]);
                     $this->storeDraft($userId, $draft);
                     eb_redirect('onboarding/review');
@@ -132,7 +194,8 @@ class OnboardingController extends LegacyController
 
         return $this->renderOnboarding('onboarding/details', $account, $userId, [
             'title' => 'About you',
-            'step' => 2,
+            'step' => 3,
+            'includeHousehold' => $includeHousehold,
             'heading' => 'Tell us a little about you',
             'sub' => 'These details appear on your barangay records and help staff verify your identity.',
             'values' => $values,
@@ -146,9 +209,16 @@ class OnboardingController extends LegacyController
     {
         [$account, $userId] = $this->requireOnboardingAccount();
         $draft = $this->draftFor($userId);
+        $includeHousehold = $this->householdStepEnabled($draft);
         $step = (int) ($draft['step'] ?? 1);
-        if ($step < 3) {
-            eb_redirect($step === 2 ? 'onboarding/details' : 'onboarding/name');
+        if ($step < 4) {
+            if ($step >= 3) {
+                eb_redirect('onboarding/details');
+            }
+            if ($step === 2 && $includeHousehold) {
+                eb_redirect('onboarding/household');
+            }
+            eb_redirect('onboarding/name');
         }
 
         $formError = '';
@@ -166,6 +236,8 @@ class OnboardingController extends LegacyController
                     'birth_date' => (string) ($draft['birth_date'] ?? ''),
                     'sex' => (string) ($draft['sex'] ?? ''),
                     'civil_status' => (string) ($draft['civil_status'] ?? ''),
+                    'household_number' => $includeHousehold ? (string) ($draft['household_number'] ?? '') : '',
+                    'parent_name' => $includeHousehold ? (string) ($draft['parent_name'] ?? '') : '',
                 ]);
 
                 if (($result['ok'] ?? false) === true) {
@@ -180,10 +252,12 @@ class OnboardingController extends LegacyController
 
         return $this->renderOnboarding('onboarding/review', $account, $userId, [
             'title' => 'Review your details',
-            'step' => 3,
+            'step' => 4,
+            'includeHousehold' => $includeHousehold,
             'heading' => 'Does everything look right?',
             'sub' => 'Review your details before saving. You can go back and edit any step.',
             'review' => $this->reviewValues($draft),
+            'household' => $this->householdReviewData($draft, $userId, $includeHousehold),
             'formError' => $formError,
         ]);
     }
@@ -217,6 +291,7 @@ class OnboardingController extends LegacyController
             'heading' => $heading,
             'sub' => 'Your resident profile is complete. You can now request documents, track requests, and receive barangay updates.',
             'hideSteps' => true,
+            'includeHousehold' => false,
             'eyebrow' => 'Profile complete',
             'residentCode' => $registration['resident_code'],
         ]);
@@ -255,6 +330,26 @@ class OnboardingController extends LegacyController
         }
 
         return [$account, $userId];
+    }
+
+    private function redirectToCurrentStep(array $draft): void
+    {
+        $step = (int) ($draft['step'] ?? 1);
+        if ($step >= 4) {
+            eb_redirect('onboarding/review');
+        }
+        if ($step >= 3) {
+            eb_redirect('onboarding/details');
+        }
+        if ($step === 2) {
+            eb_redirect($this->householdStepEnabled($draft) ? 'onboarding/household' : 'onboarding/details');
+        }
+        eb_redirect('onboarding/name');
+    }
+
+    private function householdStepEnabled(array $draft): bool
+    {
+        return strtolower(trim((string) ($draft['resident_type'] ?? ''))) !== 'parent';
     }
 
     private function renderOnboarding(string $view, array $account, int $userId, array $data): string
@@ -302,6 +397,9 @@ class OnboardingController extends LegacyController
             'birth_date' => $birthDate ? $birthDate->format('Y-m-d') : '',
             'sex' => strtolower(trim((string) ($profile['sex'] ?? ''))),
             'civil_status' => strtolower(trim((string) ($profile['civil_status'] ?? ''))),
+            'household_number' => trim((string) ($profile['household_number'] ?? '')),
+            'parent_name' => '',
+            'resident_type' => strtolower(trim((string) ($profile['resident_type'] ?? ''))),
             'step' => 1,
         ];
 
@@ -372,6 +470,48 @@ class OnboardingController extends LegacyController
             'birth_date' => $birthDate ? $birthDate->format('F j, Y') : '—',
             'sex' => $sex !== '' ? ucfirst($sex) : '—',
             'civil_status' => $civilStatus !== '' ? ucfirst($civilStatus) : '—',
+        ];
+    }
+
+    private function householdReviewData(array $draft, int $userId, bool $includeHousehold): array
+    {
+        if (! $includeHousehold) {
+            return ['show' => false];
+        }
+
+        $householdNumber = trim((string) ($draft['household_number'] ?? ''));
+        $parentName = trim((string) ($draft['parent_name'] ?? ''));
+        if ($householdNumber === '' && $parentName === '') {
+            return [
+                'show' => true,
+                'linked' => false,
+                'parent_name' => '',
+                'household_number' => '',
+                'address_line' => '',
+                'error' => '',
+            ];
+        }
+
+        $resolved = (new ResidentModel())->resolve_household_link($householdNumber, $parentName, $userId);
+        if (($resolved['ok'] ?? false) === true && is_array($resolved['parent'] ?? null)) {
+            $parent = $resolved['parent'];
+            return [
+                'show' => true,
+                'linked' => true,
+                'parent_name' => (string) ($parent['full_name'] ?? ''),
+                'household_number' => (string) ($parent['household_number'] ?? ''),
+                'address_line' => (string) ($parent['address_line'] ?? ''),
+                'error' => '',
+            ];
+        }
+
+        return [
+            'show' => true,
+            'linked' => false,
+            'parent_name' => $parentName,
+            'household_number' => $householdNumber,
+            'address_line' => '',
+            'error' => (string) ($resolved['error'] ?? 'Unable to verify this household.'),
         ];
     }
 

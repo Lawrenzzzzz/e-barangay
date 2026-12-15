@@ -31,6 +31,35 @@
         </div>
     </section>
 
+    <?php if (! empty($household['show'])): ?>
+        <section class="onboarding-review-card">
+            <div class="onboarding-review-head">
+                <h2>Household</h2>
+                <a class="onboarding-review-edit" href="<?= url('onboarding/household') ?>">Edit</a>
+            </div>
+            <?php if (! empty($household['linked'])): ?>
+                <div class="onboarding-review-grid">
+                    <div class="onboarding-review-item">
+                        <span>Parent</span>
+                        <strong><?= $esc(($household['parent_name'] ?? '') !== '' ? $household['parent_name'] : '—') ?></strong>
+                    </div>
+                    <div class="onboarding-review-item">
+                        <span>Household number</span>
+                        <strong><?= $esc(($household['household_number'] ?? '') !== '' ? $household['household_number'] : '—') ?></strong>
+                    </div>
+                    <div class="onboarding-review-item wide">
+                        <span>Address</span>
+                        <strong><?= $esc(($household['address_line'] ?? '') !== '' ? $household['address_line'] : '—') ?></strong>
+                    </div>
+                </div>
+            <?php elseif (($household['error'] ?? '') !== ''): ?>
+                <p class="onboarding-review-empty is-error"><?= $esc($household['error']) ?></p>
+            <?php else: ?>
+                <p class="onboarding-review-empty">No parent household linked. Your profile will be saved without a household link.</p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
     <section class="onboarding-review-card">
         <div class="onboarding-review-head">
             <h2>Personal details</h2>

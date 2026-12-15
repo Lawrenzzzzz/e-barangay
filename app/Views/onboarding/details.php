@@ -72,7 +72,7 @@ $civilStatusOptions = [
     </div>
 
     <div class="onboarding-actions">
-        <a class="btn btn-outline onboarding-back" href="<?= url('onboarding/name') ?>">Back</a>
+        <a class="btn btn-outline onboarding-back" href="<?= url(! empty($includeHousehold) ? 'onboarding/household' : 'onboarding/name') ?>">Back</a>
         <button class="btn btn-primary btn-lg-form onboarding-next" type="submit">Review my details</button>
     </div>
 </form>

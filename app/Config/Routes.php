@@ -10,6 +10,7 @@ $routes->get('reset-password', 'AuthController::resetPassword');
 
 $routes->get('onboarding', 'OnboardingController::index');
 $routes->match(['GET', 'POST'], 'onboarding/name', 'OnboardingController::name');
+$routes->match(['GET', 'POST'], 'onboarding/household', 'OnboardingController::household');
 $routes->match(['GET', 'POST'], 'onboarding/details', 'OnboardingController::details');
 $routes->match(['GET', 'POST'], 'onboarding/review', 'OnboardingController::review');
 $routes->get('onboarding/complete', 'OnboardingController::complete');

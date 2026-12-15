@@ -75,7 +75,7 @@
     </div>
 
     <div class="onboarding-actions">
-        <button class="btn btn-primary btn-lg-form onboarding-next" type="submit">Continue to details</button>
+        <button class="btn btn-primary btn-lg-form onboarding-next" type="submit"><?= ! empty($includeHousehold) ? 'Continue to household' : 'Continue to details' ?></button>
     </div>
 </form>
 <?= $this->endSection() ?>
