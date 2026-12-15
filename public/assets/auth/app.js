@@ -502,7 +502,7 @@
         return fail("Select whether you are a parent or child.");
       }
       if (!form.elements.termsAccepted.checked) {
-        return fail("Read and accept the Terms of Service to continue.");
+        return fail("Read and accept the Terms and Service to continue.");
       }
       if (verifiedEmail !== em || !emailProof) {
         openEmail();

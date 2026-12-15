@@ -185,10 +185,13 @@ declare(strict_types=1);
                         </div>
                     </div>
 
-                    <label class="consent-check" data-modes="signup">
-                        <input type="checkbox" name="termsAccepted" value="true" required>
-                        <span>I have read and agree to the <a href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Terms of Service</a>.</span>
-                    </label>
+                    <div class="consent-panel" data-modes="signup">
+                        <a class="consent-title" href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Read the Terms and Service</a>
+                        <label class="consent-check">
+                            <input type="checkbox" name="termsAccepted" value="true" required>
+                            <span>I have read and agree to the <a href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Terms and Service</a>.</span>
+                        </label>
+                    </div>
 
                     <p class="err hidden" role="alert" id="a-err"></p>
 
@@ -240,6 +243,8 @@ declare(strict_types=1);
 
         <footer class="auth-foot">
             <span>&copy; <?= date('Y') ?> Barangay Bucana</span>
+            <span class="dot" aria-hidden="true"></span>
+            <a href="<?= url('terms-of-service') ?>">Terms and Service</a>
             <span class="dot" aria-hidden="true"></span>
             <a href="#">Privacy</a>
             <span class="dot" aria-hidden="true"></span>

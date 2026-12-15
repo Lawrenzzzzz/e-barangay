@@ -217,7 +217,7 @@ public function register_account(array $input): array
         return ['ok' => false, 'status' => 422, 'error' => 'Verify your email address before creating your account.'];
     }
     if (!$termsAccepted) {
-        return ['ok' => false, 'status' => 422, 'error' => 'Read and accept the Terms of Service to create your account.'];
+        return ['ok' => false, 'status' => 422, 'error' => 'Read and accept the Terms and Service to create your account.'];
     }
 
     $pdo = db();

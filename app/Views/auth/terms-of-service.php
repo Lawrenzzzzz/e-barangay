@@ -6,7 +6,7 @@ declare(strict_types=1);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Terms of Service | e-Barangay Bucana</title>
+    <title>Terms and Service | e-Barangay Bucana</title>
     <link rel="icon" type="image/png" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <link rel="apple-touch-icon" href="<?= url('assets/auth/eb-logo-icon.png') ?>">
     <meta name="description" content="Terms governing the use of the e-Barangay Bucana resident portal.">
@@ -32,7 +32,7 @@ declare(strict_types=1);
             </span>
         </a>
         <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Resident portal</p>
-        <h1>Terms of Service</h1>
+        <h1>Terms and Service</h1>
         <p>These terms govern your access to and use of the e-Barangay Bucana online services.</p>
         <p class="terms-updated">Effective date: <time datetime="2026-12-16">December 16, 2026</time></p>
     </header>
