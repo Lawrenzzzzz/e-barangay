@@ -34,7 +34,6 @@ declare(strict_types=1);
         <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Resident portal</p>
         <h1>Terms and Service</h1>
         <p>These terms govern your access to and use of the e-Barangay Bucana online services.</p>
-        <p class="terms-updated">Effective date: <time datetime="2026-12-16">December 16, 2026</time></p>
     </header>
 
     <article class="terms-content">

@@ -13,7 +13,6 @@
                 </svg>
             </div>
             <h2 id="terms-modal-title">Terms and Service</h2>
-            <p>Effective date: <time datetime="2026-12-16">December 16, 2026</time></p>
         </header>
 
         <div class="terms-modal-content">

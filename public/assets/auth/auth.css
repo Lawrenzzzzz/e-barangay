@@ -1226,17 +1226,10 @@ body {
   color: var(--ink);
 }
 
-.terms-header > p:not(.eyebrow, .terms-updated) {
+.terms-header > p:not(.eyebrow) {
   max-width: 650px;
   margin-top: 14px;
   color: var(--ink-soft);
-}
-
-.terms-updated {
-  margin-top: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-faint);
 }
 
 .terms-content {
