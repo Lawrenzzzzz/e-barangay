@@ -346,7 +346,7 @@ public function sign_in_user(string $rawEmail, string $password): array
     $redirect = match ($roleCode) {
         'admin', 'captain', 'super_admin' => url('admin/dashboard'),
         'official', 'staff', 'kagawad', 'secretary', 'treasurer' => url('official/dashboard'),
-        default => url('dashboard'),
+        default => (new ResidentModel())->resident_needs_profile((int) $user['id']) ? url('onboarding') : url('dashboard'),
     };
 
     return [

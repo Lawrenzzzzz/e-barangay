@@ -16,6 +16,11 @@ function resident_page_context(string $loginPath = 'login'): array
         eb_redirect('official/dashboard');
     }
 
+    $userId = (int) ($currentUser['user_id'] ?? 0);
+    if ($userId > 0 && resident_needs_profile($userId)) {
+        eb_redirect('onboarding');
+    }
+
     $esc = static function ($value): string {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     };

@@ -8,6 +8,13 @@ $routes->get('login', 'AuthController::login');
 $routes->get('signup', 'AuthController::signup');
 $routes->get('reset-password', 'AuthController::resetPassword');
 
+$routes->get('onboarding', 'OnboardingController::index');
+$routes->match(['GET', 'POST'], 'onboarding/name', 'OnboardingController::name');
+$routes->match(['GET', 'POST'], 'onboarding/details', 'OnboardingController::details');
+$routes->match(['GET', 'POST'], 'onboarding/review', 'OnboardingController::review');
+$routes->get('onboarding/complete', 'OnboardingController::complete');
+$routes->post('onboarding/logout', 'OnboardingController::logout');
+
 $routes->get('dashboard', 'ResidentController::dashboard');
 $routes->get('documents', 'ResidentController::documents');
 $routes->get('track', 'ResidentController::track');
