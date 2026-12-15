@@ -186,11 +186,11 @@ declare(strict_types=1);
                     </div>
 
                     <div class="consent-panel" data-modes="signup">
-                        <a class="consent-title" href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Read the Terms and Service</a>
-                        <label class="consent-check">
-                            <input type="checkbox" name="termsAccepted" value="true" required>
-                            <span>I have read and agree to the <a href="<?= url('terms-of-service') ?>" target="_blank" rel="noopener">Terms and Service</a>.</span>
-                        </label>
+                        <button class="consent-title" type="button" data-open-terms>Read the Terms and Service</button>
+                        <div class="consent-check">
+                            <input id="terms-accepted" type="checkbox" name="termsAccepted" value="true" required>
+                            <span>I have read and agree to the <button class="consent-link" type="button" data-open-terms>Terms and Service</button>.</span>
+                        </div>
                     </div>
 
                     <p class="err hidden" role="alert" id="a-err"></p>
@@ -239,12 +239,13 @@ declare(strict_types=1);
                     <p class="center">Didn't get it? <button class="btn btn-link" id="em-resend" type="button">Resend code</button></p>
                 </div>
             </div>
+            <?= view('auth/terms-modal') ?>
         </div>
 
         <footer class="auth-foot">
             <span>&copy; <?= date('Y') ?> Barangay Bucana</span>
             <span class="dot" aria-hidden="true"></span>
-            <a href="<?= url('terms-of-service') ?>">Terms and Service</a>
+            <button class="auth-link-button" type="button" data-open-terms>Terms and Service</button>
             <span class="dot" aria-hidden="true"></span>
             <a href="#">Privacy</a>
             <span class="dot" aria-hidden="true"></span>

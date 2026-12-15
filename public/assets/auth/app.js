@@ -549,6 +549,40 @@
     }
   }
 
+  const termsModal = $("#terms-modal");
+  if (termsModal) {
+    const termsCheckbox = $("#terms-accepted");
+    const openTerms = () => {
+      termsModal.classList.add("open");
+      termsModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      $("[data-terms-close]", termsModal)?.focus();
+    };
+    const closeTerms = () => {
+      termsModal.classList.remove("open");
+      termsModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    };
+    $$('[data-open-terms]').forEach((button) => {
+      button.onclick = openTerms;
+    });
+    $$("[data-terms-close]", termsModal).forEach((button) => {
+      button.onclick = closeTerms;
+    });
+    $("[data-terms-accept]", termsModal).onclick = () => {
+      if (termsCheckbox) termsCheckbox.checked = true;
+      closeTerms();
+    };
+    termsModal.onclick = (event) => {
+      if (event.target === termsModal) closeTerms();
+    };
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && termsModal.classList.contains("open")) {
+        closeTerms();
+      }
+    });
+  }
+
   const R = $("#r-form");
   if (R) {
     const msg = $("#r-msg"),
